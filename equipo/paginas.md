@@ -29,6 +29,7 @@ flowchart LR
   costos["/costos<br/>(solo el equipo, con contraseña)"]
   pedidos["/pedidos<br/>(solo el equipo, con contraseña)"]
   planes["/crear/planes<br/>Planes<br/>(precios y anotarse)"]
+  desbloquear["/crear/desbloquear<br/>Desbloqueá tu marca<br/>(lo gratis y lo pago)"]
 
   crear -->|Armar mi marca| marca
   marca -->|Ver mis contenidos| contenido
@@ -44,6 +45,8 @@ flowchart LR
   proxotras -.->|Lo que viene| prox
   proxweb -.->|Lo que viene| prox
   prox -->|Mirá los planes| planes
+  marca -->|Desbloquear mi marca| desbloquear
+  desbloquear -->|Ver los planes| planes
 
   marca -.->|Volver a la entrevista| crear
   contenido -.->|Volver a tu marca| marca
@@ -137,6 +140,7 @@ Todos los textos de muestra están marcados como ejemplo: nada de esto lo gener�
 | Dirección | Qué es | Cómo se llega | Lleva a | Necesita | IA que usa |
 |---|---|---|---|---|---|
 | `/crear/planes` | Los planes y sus precios (los del documento de costos, hasta que los socios los cierren): **Tu marca** USD 19,99 una vez, **Tu marca andando** USD 29 por mes y **BranderIA** a cotizar. "Quiero este plan" lleva al formulario: nombre, mail o WhatsApp y marca (se completa sola si la armó en esa pestaña). **No cobra:** guarda a la persona y el equipo la contacta. Abajo, "Qué pasa cuando te suscribís" | "Planes" en la barra de arriba, o "Mirá los planes" desde `/crear/proximamente` | Después de anotarse, "Seguir con mi marca" → `/crear` | La tabla `interesados` de Supabase (`apps/web/supabase/interesados.sql`). Los anotados se ven en el Table Editor de Supabase | Ninguna. `POST /api/planes` guarda (sin IA) |
+| `/crear/desbloquear` | **Desbloqueá tu marca (lo gratis y lo pago).** A la izquierda, la vista previa de la marca que la persona armó en esa pestaña: el logo elegido en baja resolución con la marca de agua "BrandIA · vista previa" grabada en la imagen, el nombre en su tipografía y la paleta (si no armó nada, "Armar mi marca gratis" → `/crear`). A la derecha, la tarjeta grafito "Tu marca": un solo pago, el precio en dólares y en pesos, lo que te llevás y el botón **"Desbloquear mi marca"**. Abajo, la tabla "Qué es gratis y qué se paga" y el link a los planes para la suscripción. **De mentira hasta que Eze conecte el cobro:** el precio, el estado y el pago salen de `apps/web/src/lib/cobro-pantallas.ts`, y arriba dice "Todavía no se cobra: precio provisorio". Mientras la marca no está paga, en `/crear/marca` el logo, sus versiones y el símbolo se ven en baja con marca de agua, arriba hay una línea "Vista previa gratis" y "Tus archivos" aparece con candado | El aviso "Ya usaste tu prueba gratis", "Desbloquear mi marca" en el brandbook (arriba y en "Tus archivos") | "Desbloquear mi marca" → la página de pago de Mercado Pago (de mentira: `/crear/pago/aprobado`) · "Ver los planes" → `/crear/planes` · "Volver a mi marca" → `/crear/marca` | La marca (paso 2). El cobro de Eze para que el botón cobre | Ninguna |
 | `/ingresar` | Entrar a tu marca. A la izquierda, "Todo lo que BrandIAste, en un mismo *lugar*"; a la derecha, la tarjeta en dos pasos: el correo ("Recibir código") y después el código de 6 números ("Entrar"), con "Cambiar correo" y "Mandame otro código". Sin contraseña y sin registro aparte. **Solo la pantalla:** todavía no manda correos ni crea la sesión; el paso del código lo dice con un aviso "En construcción" | Por ahora, escribiendo la dirección (todavía no hay botón que lleve) | "Empezá acá" → `/crear`. Al conectarlo, "Entrar" → `/crear` | Nada todavía. Para conectarlo se cambian solo las dos funciones de `apps/web/src/app/ingresar/acciones.ts` (por ejemplo con Supabase Auth) | Ninguna |
 
 Los precios y lo que incluye cada plan se cambian en `apps/web/src/lib/planes.ts`. Arriba dice "Beta abierta:
@@ -146,7 +150,7 @@ hoy lo probás gratis" y que son precios de lanzamiento.
 
 - **Prueba gratis por navegador:** cada navegador puede hacer el recorrido completo una vez, con algunas vueltas
   (topes por ruta en `apps/web/src/lib/prueba-gratis.ts`: por ejemplo 5 pedidos de nombres, 4 de logos, 2 feeds).
-  Al llegar al tope, el pedido no sale y aparece abajo el aviso "Ya usaste tu prueba gratis" con "Ver los planes".
+  Al llegar al tope, el pedido no sale y aparece abajo el aviso "Ya usaste tu prueba gratis" con "Desbloquear mi marca" (→ `/crear/desbloquear`).
   Lo ya generado no se pierde. Los pedidos que fallan no descuentan. Se saltea con otro navegador o una ventana
   privada: es un freno, no una seguridad.
 - **Tope diario de gasto:** si en el día (hora UTC) se gastaron USD 30 en IA, el servidor no atiende más pedidos a
