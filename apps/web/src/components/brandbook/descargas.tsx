@@ -5,7 +5,7 @@ import { ArrowRight, Download, FileText, Lock } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { useEnVistaPrevia } from "@/components/cobro/vista-previa";
+import { useEnVistaPrevia, useEstadoEnPantalla } from "@/components/cobro/vista-previa";
 
 import s from "../entrevista/entrevista.module.css";
 import { archivosDeMarca, bajar, brandbookHtml, deDataUrl, slug, zip } from "./archivos";
@@ -105,6 +105,7 @@ const ARCHIVOS = ["Todo en un .zip", "Logo en alta", "Símbolo (SVG)", "Brandboo
 
 /** Las descargas antes de pagar: se ve qué te llevás, con candado, y cómo desbloquearlo */
 function DescargasConCandado() {
+  const pendiente = useEstadoEnPantalla()?.estado === "pendiente";
   return (
     <section className={`${s.entra} rounded-lg border bg-card p-6 sm:p-8`} aria-labelledby="titulo-descargas">
       <p className="label">Tus archivos</p>
@@ -126,9 +127,15 @@ function DescargasConCandado() {
           </li>
         ))}
       </ul>
-      <Link href="/crear/desbloquear" className={`${buttonVariants({ size: "lg" })} mt-5`}>
-        Desbloquear mi marca <ArrowRight data-icon="inline-end" />
-      </Link>
+      {pendiente ? (
+        <p className="mt-5 text-[0.9375rem] text-muted-foreground">
+          Se desbloquean solos cuando Mercado Pago acredite tu pago. No tenés que pagar de nuevo.
+        </p>
+      ) : (
+        <Link href="/crear/desbloquear" className={`${buttonVariants({ size: "lg" })} mt-5`}>
+          Desbloquear mi marca <ArrowRight data-icon="inline-end" />
+        </Link>
+      )}
     </section>
   );
 }

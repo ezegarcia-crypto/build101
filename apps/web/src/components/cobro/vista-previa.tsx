@@ -4,35 +4,47 @@ import Link from "next/link";
 import { createContext, useContext, useEffect, useState } from "react";
 
 import { svgConTamano } from "@/components/brandbook/identidad";
-import { estadoDeLaMarca } from "@/lib/cobro-pantallas";
+import { type EstadoDeLaMarca, estadoDeLaMarca } from "@/lib/cobro-pantallas";
+
+import { AvisoDevuelta, AvisoPendiente } from "./aviso-marca";
 
 // Lo gratis y lo pago (B2 del plan de la beta): mientras la marca no está paga, el logo se ve en baja resolución y
 // con la marca de agua de BrandIA. No es un filtro encima: la imagen se rehace chica y con la marca de agua
 // adentro, así lo que se guarda con clic derecho también es la vista previa. Al pagar se ve la original.
 
-const VistaPrevia = createContext(false);
+const Estado = createContext<EstadoDeLaMarca | null>(null);
 
 /** Envuelve una pantalla: lo que está adentro se ve como vista previa si la marca no está paga. */
 export function ConVistaPrevia({ children }: { children: React.ReactNode }) {
-  const previa = useMarcaSinPagar();
-  return <VistaPrevia.Provider value={previa}>{children}</VistaPrevia.Provider>;
+  const estado = useEstadoDeLaMarca();
+  return <Estado.Provider value={estado}>{children}</Estado.Provider>;
 }
 
-export const useEnVistaPrevia = () => useContext(VistaPrevia);
+/** true si lo de adentro se ve como vista previa: la marca no está paga (sin pagar, pendiente o devuelta). */
+export const useEnVistaPrevia = () => {
+  const e = useContext(Estado);
+  return e !== null && !e.desbloqueada;
+};
 
-/** true si la marca de esta persona todavía no está paga. Mientras pregunta, false: no se tapa nada de entrada. */
-export function useMarcaSinPagar() {
-  const [sinPagar, setSinPagar] = useState(false);
+/** El estado de la marca que tiene la pantalla de alrededor (null si todavía no se sabe). */
+export const useEstadoEnPantalla = () => useContext(Estado);
+
+/**
+ * El estado de la marca (lib/cobro-pantallas.ts). Mientras pregunta, null: no se tapa nada de entrada,
+ * para que quien ya pagó no vea la marca de agua ni por un instante.
+ */
+export function useEstadoDeLaMarca() {
+  const [estado, setEstado] = useState<EstadoDeLaMarca | null>(null);
   useEffect(() => {
     let vivo = true;
     estadoDeLaMarca()
-      .then((e) => vivo && setSinPagar(!e.desbloqueada))
+      .then((e) => vivo && setEstado(e))
       .catch(() => {});
     return () => {
       vivo = false;
     };
   }, []);
-  return sinPagar;
+  return estado;
 }
 
 /** Lado más largo de la vista previa, en píxeles: se reconoce el logo, pero no sirve para imprimir. */
@@ -156,10 +168,22 @@ export function svgADataUrl(svg: string, lado = 512) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(limpio)}`;
 }
 
-/** La línea arriba del brandbook que explica la vista previa. Fuera de la vista previa no se ve. */
+/** La línea arriba del brandbook que explica la vista previa, el pago pendiente o la devolución. Pagada, no se ve. */
 export function AvisoVistaPrevia() {
-  const previa = useEnVistaPrevia();
-  if (!previa) return null;
+  const e = useContext(Estado);
+  if (!e || e.desbloqueada) return null;
+  if (e.estado === "pendiente")
+    return (
+      <div className="mb-4">
+        <AvisoPendiente compacto />
+      </div>
+    );
+  if (e.estado === "devuelta")
+    return (
+      <div className="mb-4">
+        <AvisoDevuelta el={e.devueltaEl} />
+      </div>
+    );
   return (
     <p className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[14px] border border-dashed px-4 py-3 text-[0.9375rem] text-muted-foreground">
       <span>

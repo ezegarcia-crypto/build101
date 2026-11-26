@@ -15,7 +15,15 @@ import {
   type MarcaGuardada,
 } from "@/components/brandbook/identidad";
 import { svgADataUrl, useImagenPrevia } from "@/components/cobro/vista-previa";
-import { COBRO_DE_MENTIRA, estadoDeLaMarca, pagarMarca, type Precio, precioDeLaMarca } from "@/lib/cobro-pantallas";
+import { AvisoDevuelta, AvisoPendiente } from "@/components/cobro/aviso-marca";
+import {
+  COBRO_DE_MENTIRA,
+  type EstadoDeLaMarca,
+  estadoDeLaMarca,
+  pagarMarca,
+  type Precio,
+  precioDeLaMarca,
+} from "@/lib/cobro-pantallas";
 
 // "Desbloqueá tu marca": la vista previa de la marca de la persona, qué es gratis y qué se paga, el precio y el
 // botón para pagar. Los datos del cobro vienen de lib/cobro-pantallas.ts.
@@ -54,7 +62,9 @@ function leerMarca(): MarcaGuardada | null {
 export function Desbloquear() {
   const [marca, setMarca] = useState<MarcaGuardada | null | undefined>(undefined);
   const [precio, setPrecio] = useState<Precio | null>(null);
-  const [desbloqueada, setDesbloqueada] = useState(false);
+  const [estado, setEstado] = useState<EstadoDeLaMarca | null>(null);
+  const desbloqueada = estado?.desbloqueada ?? false;
+  const pendiente = estado?.estado === "pendiente";
   const [pagando, setPagando] = useState(false);
   const [error, setError] = useState("");
 
@@ -64,7 +74,7 @@ export function Desbloquear() {
       .then(setPrecio)
       .catch(() => {});
     estadoDeLaMarca()
-      .then((e) => setDesbloqueada(e.desbloqueada))
+      .then(setEstado)
       .catch(() => {});
   }, []);
 
@@ -86,7 +96,7 @@ export function Desbloquear() {
         <header className="flex flex-col gap-5">
           {COBRO_DE_MENTIRA && (
             <div data-entra>
-              <EnConstruccion texto="Todavía no se cobra: precio provisorio" />
+              <EnConstruccion texto="Todavía no se cobra" />
             </div>
           )}
           <p data-entra className="label">
@@ -99,6 +109,17 @@ export function Desbloquear() {
             Armarla y mirarla es gratis. Para llevártela en alta y usarla donde quieras, pagás una sola vez y es tuya.
           </p>
         </header>
+
+        {estado?.estado === "pendiente" && (
+          <div data-entra>
+            <AvisoPendiente />
+          </div>
+        )}
+        {estado?.estado === "devuelta" && (
+          <div data-entra>
+            <AvisoDevuelta el={estado.devueltaEl} conBoton={false} />
+          </div>
+        )}
 
         <section className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <TuVistaPrevia marca={marca} />
@@ -115,12 +136,21 @@ export function Desbloquear() {
               <p className="text-primary-foreground/75">Un solo pago. No es una suscripción: no se cobra nada más.</p>
             </div>
 
-            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="font-display text-5xl">{precio?.usd ?? " "}</span>
-              {precio?.pesos && (
-                <span className="text-sm text-primary-foreground/75">se cobran {precio.pesos} uruguayos</span>
-              )}
-            </p>
+            {/* Sin precio cerrado por los socios, no se muestra ningún número (design-system, punto 3) */}
+            {precio?.usd ? (
+              <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-display text-5xl">{precio.usd}</span>
+                {precio.pesos && (
+                  <span className="text-sm text-primary-foreground/75">se cobran {precio.pesos} uruguayos</span>
+                )}
+              </p>
+            ) : (
+              <p className="flex flex-col gap-1">
+                <span className="font-display text-4xl">
+                  Precio de lanzamiento, <span className="italic">muy pronto.</span>
+                </span>
+              </p>
+            )}
 
             <div className="flex flex-col gap-3">
               <p className="label text-primary-foreground/75">Al desbloquear te llevás</p>
@@ -135,7 +165,11 @@ export function Desbloquear() {
             </div>
 
             <div className="mt-auto flex flex-col gap-3 pt-2">
-              {desbloqueada ? (
+              {pendiente ? (
+                <p className="rounded-full border border-primary-foreground/30 px-5 py-3 text-center text-sm font-semibold">
+                  Tu pago está pendiente: se desbloquea sola
+                </p>
+              ) : desbloqueada ? (
                 <Link
                   href="/crear/marca"
                   className={`${buttonVariants({ size: "lg" })} border-transparent bg-primary-foreground text-primary hover:bg-primary-foreground/90`}
