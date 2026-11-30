@@ -25,7 +25,7 @@ import {
   precioDeLaMarca,
 } from "@/lib/cobro-pantallas";
 
-// "Comprá tu marca": la vista previa de la marca de la persona, qué es gratis y qué se paga, el precio y el
+// "Desbloqueá tu marca": la vista previa de la marca de la persona, qué es gratis y qué se paga, el precio y el
 // botón para pagar. Los datos del cobro vienen de lib/cobro-pantallas.ts.
 
 /** Lo que te llevás al pagar. Lo mismo que dice el plan "Tu marca" en lib/planes.ts, contado como entrega. */
@@ -103,7 +103,7 @@ export function Desbloquear() {
             BrandIA · tu marca
           </p>
           <h1 data-entra className="display max-w-3xl text-balance">
-            Comprá <Clave>tu marca.</Clave>
+            Desbloqueá <Clave>tu marca.</Clave>
           </h1>
           <p data-entra className="max-w-2xl text-lg text-muted-foreground">
             Armarla y mirarla es gratis. Para llevártela en alta y usarla donde quieras, pagás una sola vez y es tuya.

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { fechaLarga } from "./fecha";
 
 // Avisos del estado de la marca que no son "pagada" ni "sin pagar": pago pendiente (caso 02) y pago devuelto
-// (caso 13). Van arriba del brandbook, en "Comprá tu marca" y en "Mi cuenta". La devolución no es un error:
+// (caso 13). Van arriba del brandbook, en "Desbloqueá tu marca" y en "Mi cuenta". La devolución no es un error:
 // se cuenta tranquila, con qué pasó y qué puede hacer ahora.
 
 export function AvisoPendiente({ compacto = false }: { compacto?: boolean }) {

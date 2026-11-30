@@ -10,7 +10,7 @@ import { EVENTO_LIMITE, type TipoLimite } from "@/lib/prueba-gratis";
 
 // El aviso cuando se termina la prueba gratis de este navegador o cuando BrandIA llegó al tope de gasto del día
 // (lo dispara el fetch de lib/cliente.ts). Va en toda la app, abajo. Al terminar la prueba gratis lleva a
-// "Comprá tu marca" (/crear/desbloquear); con el tope del día, a los planes.
+// "Desbloqueá tu marca" (/crear/desbloquear); con el tope del día, a los planes.
 
 const TEXTOS: Record<TipoLimite, { titulo: string; clave: string; texto: string; boton: string; href: Route }> = {
   prueba: {

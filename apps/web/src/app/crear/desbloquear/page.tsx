@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Desbloquear } from "./desbloquear";
 
 export const metadata: Metadata = {
-  title: "Comprá tu marca · BrandIA",
+  title: "Desbloqueá tu marca · BrandIA",
   description: "Qué es gratis, qué se paga y cuánto cuesta llevarte tu marca.",
 };
 
