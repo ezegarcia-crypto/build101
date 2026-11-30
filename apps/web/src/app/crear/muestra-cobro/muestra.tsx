@@ -72,7 +72,7 @@ function Simular() {
           Probalo en tu marca
         </h2>
         <p className="max-w-[48em] text-[0.9375rem] text-muted-foreground">
-          Elegí un estado y abrí tu marca o «Desbloqueá tu marca» en esta misma pestaña: se ven como en ese caso. Solo
+          Elegí un estado y abrí tu marca o «Comprá tu marca» en esta misma pestaña: se ven como en ese caso. Solo
           cambia esta pestaña y solo mientras el cobro sea de mentira.
         </p>
       </div>
@@ -100,7 +100,7 @@ function Simular() {
           Abrir mi marca
         </Link>
         <Link href="/crear/desbloquear" className={buttonVariants({ variant: "outline", size: "lg" })}>
-          Abrir «Desbloqueá tu marca»
+          Abrir «Comprá tu marca»
         </Link>
       </div>
     </section>
