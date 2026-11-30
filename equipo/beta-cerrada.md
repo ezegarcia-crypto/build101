@@ -15,7 +15,9 @@ La planilla privada tiene el código al lado del nombre.
 ## A quién invitar
 
 - **Mitad y mitad:** gente de confianza de los socios (amigos, familia, clientes de antes) y gente de la lista de
-  espera de BrandIA que ya mostró interés.
+  espera de BrandIA que ya mostró interés. **Ojo:** el formulario de `/lista-de-espera` todavía no guarda nada;
+  los únicos anotados son los de `/crear/planes` (tabla `interesados` de Supabase). Si hay otra lista, se pasa
+  en persona, nunca en el repo.
 - **Que tengan un negocio de verdad, o a punto de arrancar.** Si inventan uno, no sabemos si la marca les sirve.
 - **Rubros distintos:** comida, servicios, comercio, profesionales, oficios. Así la IA se prueba con casos variados.
 - **Al menos 5 que se suscriban** al plan mensual, no solo que compren la marca.
@@ -40,9 +42,9 @@ corchetes. **Sin precios hasta que los socios los cierren.**
 ```text
 ¡Hola [nombre]! ¿Cómo andás?
 
-Te escribo porque estamos por lanzar BrandIA, la app que te arma la marca de tu negocio con inteligencia
-artificial: le contás tu negocio por chat (escribiendo o con audios) y en unos minutos te da el nombre, el logo,
-los colores, las tipografías y el brandbook. Si te suscribís, también te hace los posteos del mes.
+Te escribo porque estamos por lanzar BrandIA. BrandIA te arma la marca de tu negocio: le contás tu negocio por
+chat (escribiendo o con audios) y en unos minutos te da el nombre, el logo, los colores, las tipografías y el
+brandbook. Si te suscribís, también te hace los posteos del mes.
 
 Antes de abrirla al público el 20 de diciembre, queremos que la prueben 15 personas de confianza, pagando de
 verdad, para asegurarnos de que todo funciona. ¿Te sumás?
@@ -59,7 +61,7 @@ Si te copa, el lunes 14 te mando el link. ¡Gracias!
 ```text
 ¡Arrancamos! Este es el link: https://app.brandiamos.com
 
-1. Tocá "¿BrandIAmos?" y contale tu negocio.
+1. Tocá "BrandIAmos" y contale tu negocio.
 2. Elegí el nombre, el camino y el logo que más te guste.
 3. Para llevarte la marca entera, tocá "Comprar mi marca" y pagá con Mercado Pago.
 4. Si querés los posteos del mes, suscribite a "Tu marca andando".
