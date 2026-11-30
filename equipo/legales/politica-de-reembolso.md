@@ -39,7 +39,8 @@ durante la beta** y revisarlo en enero con los números. Si se decide que no, la
 decir: «Si todavía no descargaste los archivos».
 
 **[A DECIDIR]** Después de una devolución, ¿podés seguir usando lo que ya descargaste? Hoy el texto solo dice que
-queda en tu compu, sin decir si la podés usar. Se resuelve junto con el texto «De quién es la marca generada» (A6).
+queda en tu compu, sin decir si la podés usar. Se resuelve junto con el texto «De quién es la marca generada»
+(`de-quien-es-la-marca.md`, que propone: no si te arrepentiste, sí si BrandIA falló).
 
 ### Tu marca andando (suscripción mensual)
 
