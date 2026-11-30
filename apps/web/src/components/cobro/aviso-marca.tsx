@@ -38,7 +38,7 @@ export function AvisoDevuelta({ el, conBoton = true }: { el?: string; conBoton?:
             href="/crear/desbloquear"
             className={`${buttonVariants({ variant: "outline", size: "lg" })} mt-2 self-start`}
           >
-            Desbloquearla de nuevo <ArrowRight data-icon="inline-end" />
+            Volver a comprarla <ArrowRight data-icon="inline-end" />
           </Link>
         )}
       </div>

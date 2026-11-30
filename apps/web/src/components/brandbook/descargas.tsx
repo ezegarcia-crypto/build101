@@ -133,7 +133,7 @@ function DescargasConCandado() {
         </p>
       ) : (
         <Link href="/crear/desbloquear" className={`${buttonVariants({ size: "lg" })} mt-5`}>
-          Desbloquear mi marca <ArrowRight data-icon="inline-end" />
+          Comprar mi marca <ArrowRight data-icon="inline-end" />
         </Link>
       )}
     </section>

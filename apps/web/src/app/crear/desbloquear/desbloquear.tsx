@@ -183,7 +183,7 @@ export function Desbloquear() {
                   disabled={pagando || !marca}
                   className="border-transparent bg-primary-foreground text-primary hover:bg-primary-foreground/90"
                 >
-                  {pagando ? "Abriendo el pago…" : "Desbloquear mi marca"} <ArrowRight data-icon="inline-end" />
+                  {pagando ? "Abriendo el pago…" : "Comprar mi marca"} <ArrowRight data-icon="inline-end" />
                 </Button>
               )}
               {error && (

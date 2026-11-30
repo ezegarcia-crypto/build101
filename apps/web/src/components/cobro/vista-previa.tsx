@@ -191,7 +191,7 @@ export function AvisoVistaPrevia() {
         con marca de agua.
       </span>
       <Link href="/crear/desbloquear" className="font-semibold text-accent-text underline-offset-4 hover:underline">
-        Desbloquear mi marca →
+        Comprar mi marca →
       </Link>
     </p>
   );

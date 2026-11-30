@@ -18,7 +18,7 @@ const TEXTOS: Record<TipoLimite, { titulo: string; clave: string; texto: string;
     clave: "prueba gratis.",
     texto:
       "Lo que generaste sigue acá, en vista previa. Para llevarte tu marca en alta y seguir creando, desbloqueala.",
-    boton: "Desbloquear mi marca",
+    boton: "Comprar mi marca",
     href: "/crear/desbloquear",
   },
   diario: {

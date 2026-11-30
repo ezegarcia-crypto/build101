@@ -156,7 +156,7 @@ export function ResultadoDelPago({ resultado, plan }: ResultadoDelPago) {
                 href={plan === "marca" ? "/crear/desbloquear" : "/crear/planes"}
                 className={buttonVariants({ size: "lg" })}
               >
-                {plan === "marca" ? "Desbloquear mi marca" : "Ver los planes"} <ArrowRight data-icon="inline-end" />
+                {plan === "marca" ? "Comprar mi marca" : "Ver los planes"} <ArrowRight data-icon="inline-end" />
               </Link>
               <Link href="/crear/marca" className={buttonVariants({ variant: "ghost", size: "lg" })}>
                 Volver a mi marca
