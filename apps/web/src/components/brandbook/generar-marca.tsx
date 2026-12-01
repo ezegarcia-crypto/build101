@@ -544,8 +544,8 @@ export function GenerarMarca() {
               Mientras elegís el nombre, armamos tres direcciones distintas: colores, letras y estilo. Vos elegís.
               Tarda unos 30 segundos.
             </p>
-            <div className="mt-6">
-              <Armando que="direcciones" />
+            <div className="mt-8">
+              <Armando que="direcciones" grande />
             </div>
           </div>
         )}
@@ -636,7 +636,7 @@ export function GenerarMarca() {
               La esencia (con misión y visión), la voz y el tono, los logos y el brandbook completo. Tarda unos 30 segundos.
             </p>
             <div className="mt-8">
-              <Armando que="identidad" />
+              <Armando que="identidad" grande paleta={estado.direccion.paleta} />
             </div>
           </div>
         )}

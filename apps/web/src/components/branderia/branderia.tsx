@@ -18,8 +18,8 @@ import {
   svgConTamano,
   svgSeguro,
 } from "@/components/brandbook/identidad";
+import { BDeTarjetas } from "@/components/entrevista/b-de-tarjetas";
 import { CLAVE_FICHA } from "@/components/entrevista/ficha";
-import { LogoBranderia } from "@/components/logo-branderia";
 import { alternar, MeGusta } from "@/components/me-gusta";
 import { Pasos } from "@/components/pasos";
 import { MENSAJE_FRENO, puedoArrancarSolo } from "@/lib/freno";
@@ -731,7 +731,7 @@ function Carga({ marca, avance }: { marca: Marca; avance: Avance }) {
   const rubro = marca.brief.marca.rubro?.trim();
   return (
     <div className={`${s.entra} mx-auto flex min-h-[64svh] max-w-[34rem] flex-col items-center justify-center text-center`}>
-      <LogoBranderia className="text-[44px]" />
+      <BDeTarjetas paleta={marca.identidad.paleta} className="w-[min(46vw,190px)]" />
       <h1 className={`${s.seCocina} display mt-10 text-[clamp(2rem,1.4rem+2vw,3rem)]`}>
         Armando <span className={s.it}>tus</span> productos.
       </h1>

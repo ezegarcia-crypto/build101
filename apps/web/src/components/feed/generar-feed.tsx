@@ -288,7 +288,7 @@ export function GenerarFeed() {
               Posteos, un carrusel, historias y un reel con la voz, los colores y las letras de{" "}
               {marca?.identidad.nombre ?? "tu marca"}. Tarda alrededor de un minuto, y cada pieza aparece apenas está.
             </p>
-            <div className="mt-8">{lote && <Armando que="feed" mensaje={lote.mensaje} />}</div>
+            <div className="mt-8">{lote && <Armando que="feed" mensaje={lote.mensaje} grande paleta={marca?.identidad.paleta} />}</div>
           </div>
         )}
 

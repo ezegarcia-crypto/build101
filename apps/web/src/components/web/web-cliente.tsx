@@ -15,7 +15,8 @@ import {
   logoDeMarca,
   type MarcaGuardada,
 } from "@/components/brandbook/identidad";
-import { Armando } from "@/components/entrevista/armando";
+import { Armando, usePaletaDeLaPestana } from "@/components/entrevista/armando";
+import { BDeTarjetas } from "@/components/entrevista/b-de-tarjetas";
 import s from "@/components/entrevista/entrevista.module.css";
 import { CLAVE_FICHA } from "@/components/entrevista/ficha";
 import { TextoIA } from "@/components/entrevista/texto-ia";
@@ -117,21 +118,25 @@ const textoDe = (m: UIMessage) =>
     .map((p) => p.text)
     .join("");
 
-/** Mientras la IA trabaja en la web: la B modular de Armando con frases propias de este paso */
-function ArmandoWeb({ frases = FRASES_WEB }: { frases?: string[] }) {
+/** Mientras la IA trabaja en la web: la B de tarjetas de Armando con frases propias de este paso */
+function ArmandoWeb({ frases = FRASES_WEB, grande = false }: { frases?: string[]; grande?: boolean }) {
+  const paleta = usePaletaDeLaPestana();
   const [i, setI] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setI((n) => (n + 1) % frases.length), 2400);
     return () => clearInterval(t);
   }, [frases]);
   return (
-    <div className="flex items-center gap-3 text-sm text-muted-foreground" role="status" aria-live="polite">
-      <svg viewBox="0 0 62 76" className="h-7 w-auto shrink-0" aria-hidden="true">
-        <g transform="translate(-10,-12)">
-          <path className={s.piezaArriba} fill="var(--foreground)" d="M10,12 H38.5 A17.5,17.5 0 0 1 38.5,47 H36 V59 H20 V47 H10 Z" />
-          <path className={s.piezaAbajo} fill="var(--naranja)" d="M10,53 H18 V61 H38 V53 H54.5 A17.5,17.5 0 0 1 54.5,88 H10 Z" />
-        </g>
-      </svg>
+    <div
+      className={
+        grande
+          ? "flex flex-col items-start gap-6 text-sm text-muted-foreground"
+          : "flex items-center gap-3 text-sm text-muted-foreground"
+      }
+      role="status"
+      aria-live="polite"
+    >
+      <BDeTarjetas chica={!grande} paleta={paleta} className={grande ? "w-[min(46vw,190px)]" : undefined} />
       <span key={i} className={s.progreso}>
         {frases[i]}
       </span>
@@ -551,7 +556,7 @@ export function WebCliente() {
         <h1 className={`${s.seCocina} display text-[clamp(2.2rem,7vw,3.4rem)]`}>
           Armando la web de <span className={s.it}>{identidad.nombre}</span>.
         </h1>
-        <ArmandoWeb />
+        <ArmandoWeb grande />
       </main>
     );
   }
