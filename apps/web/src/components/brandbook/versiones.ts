@@ -5,7 +5,8 @@
 //     separa la IA una vez (POST /api/logo/simbolo, lo pide generar-marca.tsx y queda guardado en la propuesta);
 //     mientras tanto, o si falla, va el símbolo SVG de la identidad con un aviso;
 //   - si es el símbolo SVG (solo o con el nombre): todo sale del SVG.
-// El nombre solo va en la tipografía de títulos y el negativo se pinta del color claro de la paleta. Ningún color
+// El nombre solo va en la tipografía de títulos y el negativo se pinta del color claro de la paleta (lo que va
+// adentro de una forma llena con otro tono, como el nombre dentro de un bloque, queda hueco: ver `silueta`). Ningún color
 // está escrito a mano para una marca: todo sale de la identidad. Lo usan el brandbook, las descargas y el PDF.
 
 import { useEffect, useState } from "react";
@@ -137,6 +138,132 @@ function pintar(fuente: HTMLCanvasElement, color: string) {
   x.globalCompositeOperation = "source-in";
   x.fillStyle = color;
   x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
+/**
+ * El dibujo de un solo color, como `pintar`, pero sin perder lo que va ADENTRO de una forma llena con otro tono:
+ * el nombre de color claro dentro de un bloque, el dibujo de otro color dentro de un círculo. Pintado parejo,
+ * eso desaparece y queda el bloque vacío; acá pasa a ser hueco (deja ver el fondo), como en un negativo de imprenta.
+ *   1. Separa los colores del dibujo en dos tonos (el más oscuro y el más claro, k-means de 2).
+ *   2. El "contenedor" es el tono que más toca el afuera.
+ *   3. Lo del otro tono que el contenedor encierra (no se llega desde el borde sin cruzarlo) queda hueco.
+ * Si los dos tonos se parecen o no hay nada encerrado, es lo mismo que `pintar`.
+ */
+export function silueta(fuente: HTMLCanvasElement, color: string) {
+  const [w, h] = [fuente.width, fuente.height];
+  const fx = fuente.getContext("2d", { willReadFrequently: true });
+  if (!fx || w < 3 || h < 3) return pintar(fuente, color);
+  const p = fx.getImageData(0, 0, w, h).data;
+  const n = w * h;
+  const lleno = (i: number) => p[i * 4 + 3]! > 128;
+
+  // 1. Dos tonos: k-means de 2 sobre una muestra de los pixeles con dibujo, arrancando del más oscuro y el más claro
+  const paso = Math.max(1, Math.floor(n / 60_000));
+  const muestra: number[] = [];
+  for (let i = 0; i < n; i += paso) if (lleno(i)) muestra.push(i * 4);
+  if (muestra.length < 50) return pintar(fuente, color);
+  const luma = (k: number) => 0.2126 * p[k]! + 0.7152 * p[k + 1]! + 0.0722 * p[k + 2]!;
+  let [ka, kb] = [muestra[0]!, muestra[0]!];
+  for (const k of muestra) {
+    if (luma(k) < luma(ka)) ka = k;
+    if (luma(k) > luma(kb)) kb = k;
+  }
+  let a = [p[ka]!, p[ka + 1]!, p[ka + 2]!];
+  let b = [p[kb]!, p[kb + 1]!, p[kb + 2]!];
+  const d2 = (k: number, c: number[]) => (p[k]! - c[0]!) ** 2 + (p[k + 1]! - c[1]!) ** 2 + (p[k + 2]! - c[2]!) ** 2;
+  for (let vuelta = 0; vuelta < 8; vuelta++) {
+    const s = [0, 0, 0, 0, 0, 0, 0, 0];
+    for (const k of muestra) {
+      const j = d2(k, a) <= d2(k, b) ? 0 : 4;
+      s[j]! += p[k]!;
+      s[j + 1]! += p[k + 1]!;
+      s[j + 2]! += p[k + 2]!;
+      s[j + 3]!++;
+    }
+    if (!s[3] || !s[7]) return pintar(fuente, color);
+    a = [s[0]! / s[3]!, s[1]! / s[3]!, s[2]! / s[3]!];
+    b = [s[4]! / s[7]!, s[5]! / s[7]!, s[6]! / s[7]!];
+  }
+  const distancia = Math.sqrt((a[0]! - b[0]!) ** 2 + (a[1]! - b[1]!) ** 2 + (a[2]! - b[2]!) ** 2);
+  if (distancia < 60) return pintar(fuente, color);
+
+  // tono[i]: 0 = sin dibujo, 1 = tono a, 2 = tono b
+  const tono = new Uint8Array(n);
+  for (let i = 0; i < n; i++) if (lleno(i)) tono[i] = d2(i * 4, a) <= d2(i * 4, b) ? 1 : 2;
+
+  // Recorre desde el borde por los pixeles que deja pasar `puede`; devuelve los alcanzados
+  const cola = new Int32Array(n);
+  const recorrer = (puede: (i: number) => boolean) => {
+    const visto = new Uint8Array(n);
+    let [ini, fin] = [0, 0];
+    const sumar = (i: number) => {
+      if (!visto[i] && puede(i)) {
+        visto[i] = 1;
+        cola[fin++] = i;
+      }
+    };
+    for (let x = 0; x < w; x++) (sumar(x), sumar((h - 1) * w + x));
+    for (let y = 0; y < h; y++) (sumar(y * w), sumar(y * w + w - 1));
+    while (ini < fin) {
+      const i = cola[ini++]!;
+      const [x, y] = [i % w, (i - (i % w)) / w];
+      if (x > 0) sumar(i - 1);
+      if (x < w - 1) sumar(i + 1);
+      if (y > 0) sumar(i - w);
+      if (y < h - 1) sumar(i + w);
+    }
+    return visto;
+  };
+
+  // 2. El contenedor: el tono que más pixeles tiene pegados al afuera (el vacío alcanzable desde el borde)
+  const afuera = recorrer((i) => tono[i] === 0);
+  const toca = [0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    if (!tono[i]) continue;
+    const x = i % w;
+    if ((x > 0 && afuera[i - 1]) || (x < w - 1 && afuera[i + 1]) || (i >= w && afuera[i - w]) || (i + w < n && afuera[i + w]))
+      toca[tono[i]!]!++;
+  }
+  const contenedor = toca[1]! >= toca[2]! ? 1 : 2;
+
+  // 3. Lo del otro tono encerrado por el contenedor
+  const libre = recorrer((i) => tono[i] !== contenedor);
+  let llenos = 0;
+  let encerrados = 0;
+  const hueco = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (!tono[i]) continue;
+    llenos++;
+    if (tono[i] !== contenedor && !libre[i]) {
+      hueco[i] = 1;
+      encerrados++;
+    }
+  }
+  if (encerrados < llenos * 0.01) return pintar(fuente, color);
+
+  // El hueco, con bordes suaves: en el hueco y en su borde, cuánto se parece cada pixel al tono de adentro
+  const [cc, co] = contenedor === 1 ? [a, b] : [b, a];
+  const eje = [co[0]! - cc[0]!, co[1]! - cc[1]!, co[2]! - cc[2]!];
+  const largo = eje[0]! ** 2 + eje[1]! ** 2 + eje[2]! ** 2;
+  const [c, x] = lienzo(w, h);
+  const salida = x.createImageData(w, h);
+  const q = salida.data;
+  for (let i = 0; i < n; i++) {
+    let alfa = p[i * 4 + 3]!;
+    const cerca =
+      hueco[i] || (i % w > 0 && hueco[i - 1]) || (i % w < w - 1 && hueco[i + 1]) || (i >= w && hueco[i - w]) || (i + w < n && hueco[i + w]);
+    if (cerca && alfa) {
+      const k = i * 4;
+      const t = ((p[k]! - cc[0]!) * eje[0]! + (p[k + 1]! - cc[1]!) * eje[1]! + (p[k + 2]! - cc[2]!) * eje[2]!) / largo;
+      alfa = Math.round(alfa * (1 - Math.min(1, Math.max(0, t))));
+    }
+    q[i * 4 + 3] = alfa;
+  }
+  x.putImageData(salida, 0, 0);
+  x.globalCompositeOperation = "source-in";
+  x.fillStyle = color;
+  x.fillRect(0, 0, w, h);
   return c;
 }
 
@@ -302,14 +429,15 @@ export async function armarVersiones(
 
   const lista: Version[] = [version("completo", completo), version("nombre", nombre)];
   if (simbolo) lista.push(version("simbolo", simbolo));
-  lista.push(version("negativo", pintar(completo, neg.claro), neg.oscuro));
+  lista.push(version("negativo", silueta(completo, neg.claro), neg.oscuro));
 
+  const marca = simbolo ?? completo;
   return {
     lista,
-    portada: liviana(pintar(completo, textoSobre(c.principal, paleta))),
+    portada: liviana(silueta(completo, textoSobre(c.principal, paleta))),
     simboloSvg: deSvg,
     aviso,
-    agua: { claro: liviana(pintar(simbolo ?? completo, "#ffffff")), oscuro: liviana(pintar(simbolo ?? completo, "#000000")) },
+    agua: { claro: liviana(silueta(marca, "#ffffff")), oscuro: liviana(silueta(marca, "#000000")) },
   };
 }
 
