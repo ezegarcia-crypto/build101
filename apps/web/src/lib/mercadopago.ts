@@ -74,27 +74,76 @@ export async function preciosEnPesos(): Promise<Partial<Record<PlanCobrable, num
 /**
  * Arma el cobro de un plan para una persona y devuelve la dirección de Mercado Pago a la que hay que mandarla.
  * `origen` es la dirección de la app desde donde se pidió (app.brandiamos.com, el link de prueba o la compu).
+ * `marca` es la marca de la cuenta que se paga (obligatoria en "Tu marca": el pago desbloquea esa marca y no otra).
+ * Si esa marca ya está pagada (o la cuenta tiene el plan mensual), no se crea otro cobro: devuelve la vuelta a la
+ * cuenta con `yaPagada` (caso 05 de equipo/pruebas-cobro.md).
  */
-export async function empezarCobro(plan: PlanCobrable, usuario: { id: string; mail: string | null }, origen: string) {
+export async function empezarCobro(
+  plan: PlanCobrable,
+  usuario: { id: string; mail: string | null },
+  origen: string,
+  marca?: string | null,
+): Promise<{ url: string; suscripcion: string; yaPagada?: boolean }> {
   const datos = await leerPlan(plan);
   const prueba = enModoPrueba();
   const mail = prueba ? process.env.MERCADOPAGO_COMPRADOR_PRUEBA || usuario.mail : usuario.mail;
   if (!mail) throw new Error("Tu cuenta no tiene mail: no se puede cobrar.");
 
-  // Si ya tiene el plan activo y pago, no se cobra dos veces. Una cuenta piloto (gratis) sí puede pasar a pagar
-  const { data: activa } = await base()
-    .from("suscripciones")
-    .select("id")
-    .eq("usuario", usuario.id)
-    .eq("plan", plan)
-    .eq("estado", "activa")
-    .eq("proveedor", "mercadopago")
-    .limit(1);
-  if (activa?.length) throw new Error("Ya tenés este plan activo.");
+  if (plan === "marca") {
+    if (!marca) throw new Error("Guardá tu marca en tu cuenta antes de pagarla.");
+    const { data: suya } = await base().from("marcas").select("id").eq("id", marca).eq("usuario", usuario.id).maybeSingle();
+    if (!suya) throw new Error("Esa marca no está en tu cuenta.");
+    // Ya pagada (esta marca, o la cuenta con el plan mensual): no se cobra de nuevo
+    const { data: pagas } = await base()
+      .from("suscripciones")
+      .select("id, plan, marca")
+      .eq("usuario", usuario.id)
+      .eq("estado", "activa")
+      .eq("proveedor", "mercadopago")
+      .or(`and(plan.eq.marca,marca.eq.${marca}),plan.eq.mensual`)
+      .limit(1);
+    if (pagas?.length) return { url: `${origen}/crear/cuenta?pago=${pagas[0].id}`, suscripcion: pagas[0].id, yaPagada: true };
+    // Ya fue a pagar esta marca y no terminó: se reusa ese mismo pago (si no, cada vuelta crea un cobro nuevo)
+    const { data: abierta } = await base()
+      .from("suscripciones")
+      .select("id, proveedor_id")
+      .eq("usuario", usuario.id)
+      .eq("plan", "marca")
+      .eq("marca", marca)
+      .eq("estado", "pendiente")
+      .not("proveedor_id", "is", null)
+      .order("creado", { ascending: false })
+      .limit(1);
+    if (abierta?.[0]?.proveedor_id) {
+      const pref = await mp<{ init_point?: string }>(
+        "GET",
+        `/checkout/preferences/${encodeURIComponent(abierta[0].proveedor_id)}`,
+      ).catch(() => null);
+      if (pref?.init_point) return { url: pref.init_point, suscripcion: abierta[0].id };
+    }
+  } else {
+    // Si ya tiene el plan activo y pago, no se cobra dos veces. Una cuenta piloto (gratis) sí puede pasar a pagar
+    const { data: activa } = await base()
+      .from("suscripciones")
+      .select("id")
+      .eq("usuario", usuario.id)
+      .eq("plan", plan)
+      .eq("estado", "activa")
+      .eq("proveedor", "mercadopago")
+      .limit(1);
+    if (activa?.length) return { url: `${origen}/crear/cuenta?pago=${activa[0].id}`, suscripcion: activa[0].id, yaPagada: true };
+  }
 
   const { data: fila, error } = await base()
     .from("suscripciones")
-    .insert({ usuario: usuario.id, plan, estado: "pendiente", proveedor: "mercadopago", prueba })
+    .insert({
+      usuario: usuario.id,
+      plan,
+      estado: "pendiente",
+      proveedor: "mercadopago",
+      prueba,
+      marca: plan === "marca" ? marca : null,
+    })
     .select("id")
     .single();
   if (error || !fila) throw new Error(`No se pudo anotar la suscripción: ${error?.message}`);
@@ -114,8 +163,11 @@ export async function empezarCobro(plan: PlanCobrable, usuario: { id: string; ma
       back_url: vueltaValida,
       status: "pending",
       auto_recurring: {
-        frequency: 1,
-        frequency_type: "months",
+        // En modo prueba, para ver la renovación y el cobro fallido sin esperar un mes (casos 10 y 11), se puede
+        // cobrar cada pocos días con MERCADOPAGO_PRUEBA_CADA_DIAS
+        ...(prueba && Number(process.env.MERCADOPAGO_PRUEBA_CADA_DIAS) > 0
+          ? { frequency: Number(process.env.MERCADOPAGO_PRUEBA_CADA_DIAS), frequency_type: "days" }
+          : { frequency: 1, frequency_type: "months" }),
         transaction_amount: datos.precio_uyu,
         currency_id: "UYU",
       },
@@ -283,21 +335,26 @@ export async function confirmarCobro(usuario: string, idSuscripcion: string) {
   return (final?.estado as string) ?? null;
 }
 
-/** Cancela la suscripción mensual de una persona en Mercado Pago (deja de cobrarse) y en la base. */
+/**
+ * Cancela la suscripción mensual de una persona en Mercado Pago (deja de cobrarse) y en la base. El plan sigue
+ * andando hasta el final del mes que ya pagó: devuelve hasta cuándo (ISO) o null si no había nada que cancelar.
+ */
 export async function cancelarSuscripcion(usuario: string) {
   const { data: filas } = await base()
     .from("suscripciones")
-    .select("id, proveedor_id")
+    .select("id, proveedor_id, hasta")
     .eq("usuario", usuario)
     .eq("plan", "mensual")
     .eq("proveedor", "mercadopago")
     .in("estado", ["activa", "pausada"]);
+  let activaHasta: string | null = null;
   for (const f of filas ?? []) {
     if (f.proveedor_id) await mp("PUT", `/preapproval/${encodeURIComponent(f.proveedor_id)}`, { status: "cancelled" });
     await base()
       .from("suscripciones")
       .update({ estado: "cancelada", actualizado: new Date().toISOString() })
       .eq("id", f.id);
+    if (f.hasta && (!activaHasta || f.hasta > activaHasta)) activaHasta = f.hasta;
   }
-  return filas?.length ?? 0;
+  return { canceladas: filas?.length ?? 0, activaHasta };
 }

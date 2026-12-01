@@ -25,8 +25,12 @@ export async function usuarioActual(): Promise<Usuario | null> {
   return data.user ? { id: data.user.id, mail: data.user.email ?? null } : null;
 }
 
-// Días de gracia después del vencimiento: Mercado Pago a veces reintenta el cobro del mes un par de días después
-const GRACIA_MS = 3 * 86_400_000;
+/**
+ * Días de gracia cuando falla el cobro del mes: lo que tarda Mercado Pago en reintentar (4 intentos en 10 días).
+ * Mientras tanto el plan sigue andando. La pantalla de Juan Pedro (components/cobro/suscripcion) muestra los que quedan.
+ */
+export const DIAS_DE_GRACIA = 10;
+const GRACIA_MS = DIAS_DE_GRACIA * 86_400_000;
 
 async function activas(planes: Suscripcion["plan"][]) {
   const supabase = await supabaseServidor();
