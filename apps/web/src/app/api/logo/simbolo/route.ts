@@ -39,12 +39,18 @@ function pedido(nombre: string, tipo?: string) {
       "This logo is a monogram: keep the monogram (the initials as a graphic mark, with its shape) exactly as it is: same shape, same colors, same proportions, same line weight. Do not redraw it, do not add anything new.",
     ];
   const inicial = inicialDe(nombre);
+  // Sello y solo el nombre: la inicial va siempre en el lugar del nombre (la IA no juzga bien si el contenedor
+  // "queda vacío": una franja sobre un círculo le parece suficiente). Solo se salva el dibujo propio del sello.
+  if ((tipo === "sello" || tipo === "solo_logotipo") && inicial)
+    return [
+      `Edit this logo. Make its SYMBOL version, like an app icon: keep the container shape (the block, label, badge or seal, with all its colors and parts) exactly as it is, remove the brand name "${nombre}" and any other words, and put the single letter "${inicial}" where the name was: centered, large, in the same lettering style, weight and color the name had.`,
+      `If the logo has no container, the symbol is just that letter "${inicial}" in the same lettering style and color.`,
+      "Only exception: if the container holds a drawing or icon of its own (an animal, an object, a figure), keep that drawing in its place and do not add the letter.",
+      "Do not redraw the container and do not add anything else.",
+    ];
   return [
     `Edit this logo. Remove ALL the text and lettering: the brand name "${nombre}" and any other words, letters or taglines.`,
     "Keep ONLY the graphic symbol, exactly as it is: same shape, same colors, same proportions, same line weight. Do not redraw it.",
-    tipo === "sello"
-      ? "This logo is a seal or badge: keep the graphic emblem (the icon or drawing inside it, or the container shape if there is no icon)."
-      : "",
     inicial
       ? `Special case: if the name sits INSIDE a container shape (a block, label, badge or seal) and, without the words, that container would be left empty or with only small details (dots, tufts, little lines), then the symbol is that same container, unchanged, with the single letter "${inicial}" inside it: centered, large (about half of the container), in the same lettering style, weight and color the name had. That letter is the only text allowed, and the result must never be an empty shape.`
       : "",
