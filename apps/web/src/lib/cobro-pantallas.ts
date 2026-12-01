@@ -18,6 +18,13 @@
 /** true mientras estas funciones sean de mentira. Con el cobro conectado, false. */
 export const COBRO_DE_MENTIRA = true;
 
+/**
+ * true mientras los socios no cierren qué incluye cada mes de "Tu marca andando" (B1): cuántos posteos,
+ * historias y reels. La suscripción muestra "Cantidades de ejemplo". Se pone en false cuando miSuscripcion()
+ * devuelva las cantidades del plan cerrado, aunque el cobro siga de mentira.
+ */
+export const CANTIDADES_DE_EJEMPLO = true;
+
 // --- Tipos -----------------------------------------------------------------
 
 export type Precio = {
@@ -48,13 +55,20 @@ export type EstadoDeLaMarca = {
  * Lo que pasó con un pago, para el mensaje al volver de Mercado Pago (/crear/cuenta?pago=…).
  * - confirmando: Mercado Pago dijo "aprobado" pero el aviso verificado todavía no llegó (unos segundos)
  * - sin-pagar: volvió sin pagar (caso 04)
+ * - repetido: entró un segundo pago de una marca que ya estaba paga (caso 05). Se devuelve y va a "Para revisar"
+ *   del panel de Rodrigo
  */
-export type Resultado = "aprobado" | "confirmando" | "pendiente" | "rechazado" | "sin-pagar";
+export type Resultado = "aprobado" | "confirmando" | "pendiente" | "rechazado" | "sin-pagar" | "repetido";
 
 export type ResultadoDelPago = {
   resultado: Resultado;
   /** Qué se pagó: la marca (pago único) o la suscripción */
   plan: "marca" | "mensual";
+  /**
+   * Caso 05: la marca ya estaba paga antes de este intento (por ejemplo, volvió atrás y abrió el pago otra vez).
+   * Con "rechazado" o "sin-pagar", la pantalla dice "Tu marca ya es tuya" y no invita a pagar.
+   */
+  marcaYaPagada?: boolean;
 };
 
 /** Lo que incluye cada mes de la suscripción y cuánto se usó. Los números los define B1 */

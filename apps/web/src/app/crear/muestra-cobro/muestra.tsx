@@ -177,6 +177,21 @@ export function Muestra() {
         </Caso>
 
         <Caso
+          n="05"
+          titulo="Pago repetido"
+          prueba="No se cobra dos veces: el botón de pagar se traba desde el primer clic. Con la marca ya paga, nada dice «Comprar mi marca»: dice «Tu marca ya es tuya». Para verlo en «Desbloqueá tu marca», elegí «Pagada» arriba, en «Probalo en tu marca»."
+        >
+          <p className="text-sm text-muted-foreground">
+            Volvió atrás y abrió el pago otra vez, pero no lo terminó (o se lo rechazaron):
+          </p>
+          <ResultadoDelPago resultado="sin-pagar" plan="marca" marcaYaPagada />
+          <p className="text-sm text-muted-foreground">
+            Igual entró un segundo cobro (queda en «Para revisar» del panel y se devuelve):
+          </p>
+          <ResultadoDelPago resultado="repetido" plan="marca" />
+        </Caso>
+
+        <Caso
           n="08"
           titulo="Suscripción activa"
           prueba="«Activa», la fecha del próximo cobro y lo usado en el mes. Abajo, la misma en modo prueba."

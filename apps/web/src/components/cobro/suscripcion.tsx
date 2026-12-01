@@ -3,9 +3,9 @@
 import { Button, buttonVariants } from "@build101/ui/components/button";
 import { AlertTriangle, ArrowRight, CreditCard } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-import { cambiarTarjeta, darDeBaja, type Suscripcion } from "@/lib/cobro-pantallas";
+import { CANTIDADES_DE_EJEMPLO, cambiarTarjeta, darDeBaja, type Suscripcion } from "@/lib/cobro-pantallas";
 
 import { fechaLarga } from "./fecha";
 
@@ -18,8 +18,12 @@ export function TuSuscripcion({ inicial }: { inicial: Suscripcion }) {
   const [confirmando, setConfirmando] = useState(false);
   const [trabajando, setTrabajando] = useState(false);
   const [error, setError] = useState("");
+  // Un doble clic no puede mandar dos bajas ni abrir dos veces Mercado Pago
+  const ocupado = useRef(false);
 
   async function baja() {
+    if (ocupado.current) return;
+    ocupado.current = true;
     setTrabajando(true);
     setError("");
     try {
@@ -29,11 +33,14 @@ export function TuSuscripcion({ inicial }: { inicial: Suscripcion }) {
     } catch {
       setError("No pudimos darte de baja. Probá de nuevo en un rato o escribinos por WhatsApp.");
     } finally {
+      ocupado.current = false;
       setTrabajando(false);
     }
   }
 
   async function tarjeta() {
+    if (ocupado.current) return;
+    ocupado.current = true;
     setTrabajando(true);
     setError("");
     try {
@@ -41,6 +48,7 @@ export function TuSuscripcion({ inicial }: { inicial: Suscripcion }) {
       window.location.assign(url);
     } catch {
       setError("No pudimos abrir Mercado Pago. Probá de nuevo en un rato.");
+      ocupado.current = false;
       setTrabajando(false);
     }
   }
@@ -134,7 +142,15 @@ export function TuSuscripcion({ inicial }: { inicial: Suscripcion }) {
 
       {s.cupos.length > 0 && s.estado !== "pausada" && (
         <div className="flex flex-col gap-3">
-          <p className="text-sm font-semibold">Este mes</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-sm font-semibold">Este mes</p>
+            {/* Hasta que los socios cierren qué incluye el plan (B1), los números no son los de verdad */}
+            {CANTIDADES_DE_EJEMPLO && (
+              <span className="rounded-full border border-dashed px-2.5 py-0.5 text-[0.75rem] font-semibold text-muted-foreground">
+                Cantidades de ejemplo: el plan todavía no está cerrado
+              </span>
+            )}
+          </div>
           <ul className="grid gap-3 sm:grid-cols-3">
             {s.cupos.map((c) => {
               const quedan = Math.max(0, c.incluye - c.usado);

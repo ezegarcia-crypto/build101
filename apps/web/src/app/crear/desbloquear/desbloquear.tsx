@@ -1,9 +1,10 @@
 "use client";
 
 import { Button, buttonVariants } from "@build101/ui/components/button";
+import { cn } from "@build101/ui/lib/utils";
 import { ArrowRight, Check, Lock, Minus } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Entrada } from "@/app/crear/proximamente/_piezas/entrada";
 import { Clave, EnConstruccion } from "@/app/crear/proximamente/_piezas/piezas";
@@ -66,6 +67,9 @@ export function Desbloquear() {
   const desbloqueada = estado?.desbloqueada ?? false;
   const pendiente = estado?.estado === "pendiente";
   const [pagando, setPagando] = useState(false);
+  // Caso 05 (pago repetido): un doble clic no puede abrir dos pagos. El estado tarda un instante en desactivar el
+  // botón; la referencia frena el segundo clic en el acto.
+  const abriendo = useRef(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -79,6 +83,8 @@ export function Desbloquear() {
   }, []);
 
   async function pagar() {
+    if (abriendo.current || desbloqueada) return;
+    abriendo.current = true;
     setPagando(true);
     setError("");
     try {
@@ -86,6 +92,7 @@ export function Desbloquear() {
       window.location.assign(url);
     } catch {
       setError("No pudimos abrir el pago. Probá de nuevo en un rato: no se te cobró nada.");
+      abriendo.current = false;
       setPagando(false);
     }
   }
@@ -122,8 +129,11 @@ export function Desbloquear() {
         )}
 
         <section className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <TuVistaPrevia marca={marca} />
+          <TuVistaPrevia marca={marca} pagada={desbloqueada} />
 
+          {desbloqueada ? (
+            <YaEsTuya />
+          ) : (
           <div
             data-entra
             className="flex flex-col gap-5 rounded-[14px] bg-primary p-6 text-primary-foreground sm:p-8"
@@ -169,13 +179,6 @@ export function Desbloquear() {
                 <p className="rounded-full border border-primary-foreground/30 px-5 py-3 text-center text-sm font-semibold">
                   Tu pago está pendiente: se desbloquea sola
                 </p>
-              ) : desbloqueada ? (
-                <Link
-                  href="/crear/marca"
-                  className={`${buttonVariants({ size: "lg" })} border-transparent bg-primary-foreground text-primary hover:bg-primary-foreground/90`}
-                >
-                  Tu marca ya está desbloqueada: verla <ArrowRight data-icon="inline-end" />
-                </Link>
               ) : (
                 <Button
                   size="lg"
@@ -198,6 +201,7 @@ export function Desbloquear() {
               </p>
             </div>
           </div>
+          )}
         </section>
 
         <section className="flex flex-col gap-6" aria-labelledby="titulo-comparacion">
@@ -276,6 +280,37 @@ export function Desbloquear() {
   );
 }
 
+/** Caso 05: la marca ya está paga. Nada invita a pagar de nuevo. */
+function YaEsTuya() {
+  return (
+    <div
+      data-entra
+      role="status"
+      className="flex flex-col gap-5 rounded-[14px] bg-primary p-6 text-primary-foreground sm:p-8"
+    >
+      <span aria-hidden className="grid size-11 place-items-center rounded-full bg-primary-foreground text-primary">
+        <Check className="size-5" />
+      </span>
+      <h2 className="font-display text-4xl">
+        Tu marca ya <span className="italic">es tuya.</span>
+      </h2>
+      <p className="text-primary-foreground/75">
+        Ya la pagaste: no tenés que pagar de nuevo. El logo en alta, todos los archivos y el brandbook en PDF te esperan
+        en tu marca.
+      </p>
+      <Link
+        href="/crear/marca"
+        className={cn(
+          buttonVariants({ size: "lg" }),
+          "mt-auto self-start border-transparent bg-primary-foreground text-primary hover:bg-primary-foreground/90",
+        )}
+      >
+        Ver mi marca <ArrowRight data-icon="inline-end" />
+      </Link>
+    </div>
+  );
+}
+
 function Celda({ valor }: { valor: string | boolean }) {
   if (valor === true)
     return (
@@ -295,11 +330,11 @@ function Celda({ valor }: { valor: string | boolean }) {
 }
 
 /** La marca de la persona, tal como la ve gratis: logo en baja con marca de agua, nombre y paleta */
-function TuVistaPrevia({ marca }: { marca: MarcaGuardada | null | undefined }) {
+function TuVistaPrevia({ marca, pagada }: { marca: MarcaGuardada | null | undefined; pagada: boolean }) {
   const identidad = marca?.identidad;
   const logo = marca ? logoDeMarca(marca.logos ?? [], marca.elegido) : null;
   const src = logo?.imagen ?? (identidad?.logo?.isotipo_svg ? svgADataUrl(identidad.logo.isotipo_svg) : undefined);
-  const previa = useImagenPrevia(src, true, "#ffffff");
+  const previa = useImagenPrevia(src, !pagada, "#ffffff");
 
   useEffect(() => {
     if (identidad?.fuentes_url) cargarFuentes(identidad.fuentes_url);
@@ -325,17 +360,19 @@ function TuVistaPrevia({ marca }: { marca: MarcaGuardada | null | undefined }) {
   return (
     <div data-entra className="flex flex-col gap-5 rounded-[14px] border bg-card p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="label">Tu vista previa</p>
-        <span className="rounded-full border border-dashed px-2.5 py-0.5 text-[0.6875rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-          Baja resolución
-        </span>
+        <p className="label">{pagada ? "Tu marca" : "Tu vista previa"}</p>
+        {!pagada && (
+          <span className="rounded-full border border-dashed px-2.5 py-0.5 text-[0.6875rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+            Baja resolución
+          </span>
+        )}
       </div>
       {/* El lienzo es de la marca del cliente: nada de BrandIA acá salvo la marca de agua */}
       <div className="grid aspect-square w-full max-w-[320px] place-items-center self-center overflow-hidden rounded-[10px] bg-white">
         {previa ? (
           <img
             src={previa}
-            alt={`Logo de ${identidad.nombre} (vista previa en baja resolución)`}
+            alt={pagada ? `Logo de ${identidad.nombre}` : `Logo de ${identidad.nombre} (vista previa en baja resolución)`}
             className="size-full object-contain"
             draggable={false}
             onContextMenu={(e) => e.preventDefault()}

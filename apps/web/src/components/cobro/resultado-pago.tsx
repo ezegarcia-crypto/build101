@@ -3,7 +3,7 @@
 import { Button, buttonVariants } from "@build101/ui/components/button";
 import { ArrowRight, Check, Clock, RotateCcw, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { pagarMarca, pagarSuscripcion, type Resultado, type ResultadoDelPago } from "@/lib/cobro-pantallas";
 
@@ -82,6 +82,27 @@ const TEXTOS: Record<Resultado, Record<ResultadoDelPago["plan"], Texto>> = {
       texto: "No se te cobró nada y la suscripción no se activó. Cuando quieras, te suscribís.",
     },
   },
+  // Caso 05. Solo pasa con la marca (la suscripción la frena Mercado Pago); el texto de "mensual" queda por las dudas
+  repetido: {
+    marca: {
+      titulo: "Tu marca ya",
+      clave: "es tuya.",
+      texto:
+        "Ya la habías pagado, así que este segundo pago te lo devolvemos entero, sin que hagas nada. Vuelve al mismo medio con el que pagaste en los próximos días, según tu banco.",
+    },
+    mensual: {
+      titulo: "Tu suscripción ya",
+      clave: "estaba activa.",
+      texto: "Este segundo pago te lo devolvemos entero, sin que hagas nada. Tu suscripción sigue igual.",
+    },
+  },
+};
+
+/** Caso 05: volvió de un pago que no se hizo, pero la marca ya estaba paga de antes */
+const YA_ES_TUYA: Texto = {
+  titulo: "Tu marca ya",
+  clave: "es tuya.",
+  texto: "Ya la habías pagado: no se te cobró nada de nuevo. El logo en alta, todos los archivos y el brandbook te esperan en tu marca.",
 };
 
 const ICONO: Record<Resultado, typeof Check> = {
@@ -90,15 +111,24 @@ const ICONO: Record<Resultado, typeof Check> = {
   pendiente: Clock,
   rechazado: X,
   "sin-pagar": RotateCcw,
+  repetido: Check,
 };
 
-export function ResultadoDelPago({ resultado, plan }: ResultadoDelPago) {
+export function ResultadoDelPago({ resultado: original, plan, marcaYaPagada }: ResultadoDelPago) {
   const [pagando, setPagando] = useState(false);
+  // Un doble clic no puede abrir dos pagos (caso 05)
+  const abriendo = useRef(false);
   const [error, setError] = useState("");
-  const t = TEXTOS[resultado][plan];
+  // Si la marca ya era suya, un intento rechazado o sin terminar no es un problema: se muestra como "ya es tuya"
+  const yaEsTuya =
+    plan === "marca" && (original === "repetido" || (marcaYaPagada && (original === "rechazado" || original === "sin-pagar")));
+  const resultado: Resultado = yaEsTuya && original !== "repetido" ? "aprobado" : original;
+  const t = yaEsTuya && original !== "repetido" ? YA_ES_TUYA : TEXTOS[resultado][plan];
   const Icono = ICONO[resultado];
 
   async function reintentar() {
+    if (abriendo.current) return;
+    abriendo.current = true;
     setPagando(true);
     setError("");
     try {
@@ -106,6 +136,7 @@ export function ResultadoDelPago({ resultado, plan }: ResultadoDelPago) {
       window.location.assign(url);
     } catch {
       setError("No pudimos abrir el pago. Probá de nuevo en un rato: no se te cobró nada.");
+      abriendo.current = false;
       setPagando(false);
     }
   }
@@ -119,7 +150,7 @@ export function ResultadoDelPago({ resultado, plan }: ResultadoDelPago) {
       <span
         aria-hidden
         className={`grid size-11 shrink-0 place-items-center rounded-full ${
-          resultado === "aprobado" ? "bg-primary text-primary-foreground" : "border text-foreground"
+          resultado === "aprobado" || resultado === "repetido" ? "bg-primary text-primary-foreground" : "border text-foreground"
         }`}
       >
         <Icono className={`size-5 ${resultado === "confirmando" ? "animate-pulse" : ""}`} />
@@ -130,7 +161,7 @@ export function ResultadoDelPago({ resultado, plan }: ResultadoDelPago) {
         </h2>
         <p className="max-w-[42em] text-muted-foreground">{t.texto}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          {resultado === "aprobado" && (
+          {(resultado === "aprobado" || resultado === "repetido") && (
             <Link href={plan === "marca" ? "/crear/marca" : "/crear/contenido"} className={buttonVariants({ size: "lg" })}>
               {plan === "marca" ? "Ver mi marca" : "Ver mis contenidos"} <ArrowRight data-icon="inline-end" />
             </Link>
