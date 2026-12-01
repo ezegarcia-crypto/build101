@@ -3,6 +3,7 @@
 import { Check, CircleAlert } from "lucide-react";
 import { useEffect } from "react";
 
+import { ImagenDeMarca, svgADataUrl, useEnVistaPrevia } from "@/components/cobro/vista-previa";
 import { MeGusta } from "@/components/me-gusta";
 
 import s from "../entrevista/entrevista.module.css";
@@ -58,6 +59,8 @@ function Subtitulo({ children }: { children: React.ReactNode }) {
 
 /** El isotipo solo, sin el nombre (la opción "Solo el símbolo") */
 function Simbolo({ svg, className }: { svg: string; className: string }) {
+  const previa = useEnVistaPrevia();
+  if (previa) return <ImagenDeMarca src={svgADataUrl(svg)} alt="" className={`block shrink-0 object-contain ${className}`} />;
   return (
     <span
       aria-hidden="true"
@@ -80,9 +83,14 @@ function Isotipo({
   chico?: boolean;
 }) {
   const { logo, nombre, tipografias } = identidad;
+  const previa = useEnVistaPrevia();
+  const lado = `${grande ? "size-20 sm:size-24" : chico ? "size-8" : "size-14"} shrink-0`;
   return (
     <span className={`inline-flex items-center ${chico ? "gap-1.5" : "gap-4"}`} style={{ color }}>
-      {logo.isotipo_svg && (
+      {logo.isotipo_svg && previa && (
+        <ImagenDeMarca src={svgADataUrl(logo.isotipo_svg)} alt="" className={`${lado} object-contain`} />
+      )}
+      {logo.isotipo_svg && !previa && (
         <span
           aria-hidden="true"
           className={`${grande ? "size-20 sm:size-24" : chico ? "size-8" : "size-14"} shrink-0 [&>svg]:size-full`}
@@ -117,7 +125,7 @@ function LogoPrincipal({
   if (simbolo === "simbolo-nombre") return <Isotipo identidad={identidad} color={c.principal} grande />;
   if (logo)
     return (
-      <img
+      <ImagenDeMarca
         src={logo.imagen}
         alt={`Logo de ${identidad.nombre}`}
         className="aspect-square w-full max-w-[220px] rounded-[10px] bg-white object-contain"
@@ -157,7 +165,7 @@ function VersionesDelLogo({
                 style={{ background: v?.fondo ?? undefined, boxShadow: v?.fondo ? undefined : `inset 0 0 0 1px ${c.texto}22` }}
               >
                 {v ? (
-                  <img
+                  <ImagenDeMarca
                     src={v.imagen}
                     alt={`Tu logo: ${v.titulo.toLowerCase()}`}
                     className="absolute inset-[14%] size-[72%] object-contain"
@@ -348,7 +356,7 @@ export function Brandbook({
                   <Isotipo identidad={identidad} color={c.principal} />
                 </div>
               ) : (
-                <img
+                <ImagenDeMarca
                   src={logoActual?.imagen}
                   alt={`Logo de ${nombre}`}
                   className="aspect-square w-full rounded-[10px] bg-white object-contain"
@@ -379,7 +387,7 @@ export function Brandbook({
                             className="block size-20 overflow-hidden rounded-[8px] bg-white transition-transform duration-300 ease-brandia hover:-translate-y-0.5"
                             style={{ boxShadow: i === indiceActual ? `0 0 0 2px ${c.texto}` : `0 0 0 1px ${c.texto}26` }}
                           >
-                            <img src={l.imagen} alt="" className="size-full object-contain" />
+                            <ImagenDeMarca src={l.imagen} alt="" className="size-full object-contain" />
                           </button>
                           {gustos && (
                             <MeGusta

@@ -2,25 +2,31 @@
 
 import { buttonVariants } from "@build101/ui/components/button";
 import { ArrowRight, X } from "lucide-react";
+import type { Route } from "next";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { EVENTO_LIMITE, type TipoLimite } from "@/lib/prueba-gratis";
 
 // El aviso cuando se termina la prueba gratis de este navegador o cuando BrandIA llegó al tope de gasto del día
-// (lo dispara el fetch de lib/cliente.ts). Va en toda la app, abajo, con un botón a los planes.
+// (lo dispara el fetch de lib/cliente.ts). Va en toda la app, abajo. Al terminar la prueba gratis lleva a
+// "Desbloqueá tu marca" (/crear/desbloquear); con el tope del día, a los planes.
 
-const TEXTOS: Record<TipoLimite, { titulo: string; clave: string; texto: string }> = {
+const TEXTOS: Record<TipoLimite, { titulo: string; clave: string; texto: string; boton: string; href: Route }> = {
   prueba: {
     titulo: "Ya usaste tu",
     clave: "prueba gratis.",
     texto:
-      "En la beta, cada persona arma una marca completa sin pagar. Lo que ya generaste sigue acá. Para seguir creando, mirá los planes.",
+      "Lo que generaste sigue acá: no se pierde nada. Si te gustó, comprala y es tuya, en alta y para usarla donde quieras.",
+    boton: "Comprar mi marca",
+    href: "/crear/desbloquear",
   },
   diario: {
     titulo: "BrandIA está a full",
     clave: "por hoy.",
     texto: "Llegamos al tope de pruebas del día. Volvé mañana o anotate en un plan y te escribimos.",
+    boton: "Ver los planes",
+    href: "/crear/planes",
   },
 };
 
@@ -55,8 +61,8 @@ export function AvisoLimite() {
         </h2>
         <p className="mt-2 text-[15px] text-muted-foreground">{t.texto}</p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <Link href="/crear/planes" onClick={() => setTipo(null)} className={buttonVariants({ size: "lg" })}>
-            Ver los planes <ArrowRight data-icon="inline-end" />
+          <Link href={t.href} onClick={() => setTipo(null)} className={buttonVariants({ size: "lg" })}>
+            {t.boton} <ArrowRight data-icon="inline-end" />
           </Link>
           <button
             type="button"
