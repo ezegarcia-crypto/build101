@@ -7,17 +7,23 @@ import type { Color } from "@/components/brandbook/identidad";
 
 // La B de tarjetas: mientras la IA trabaja, tarjetas sueltas se acomodan hasta formar la B modular del logo, como
 // en la portada. Las casillas salen de las dos piezas del isotipo oficial (public/marca/isotipo-C-b-modular.svg),
-// sin redibujarlo. Con la paleta de la persona, las tarjetas son de sus colores; sin paleta, los tonos de la portada.
+// sin redibujarlo. Con la paleta de la persona, las tarjetas son de sus colores; sin paleta, los de BrandIA.
 // - grande (esperas largas: la marca, los caminos, el feed, BranderIA, la web): ~140 tarjetas que llegan desde
 //   lejos; después se dan vuelta de a una.
 // - chica (esperas cortas, al lado de un texto: el chat, otra paleta, otros logos): ~35 tarjetas que se arman
 //   rápido y se dan vuelta seguido.
-// Con `listo`, la B se tiñe como el logo (arriba un color, abajo otro) y se desarma; al final llama a alTerminar.
+// Con `listo`, las tarjetas se vuelven las dos piezas del logo y se encastran como un rompecabezas: queda la B de
+// BrandIA, grafito arriba y naranja abajo. Con `revelar` (la paleta de la marca recién hecha), después del
+// encastre la B se tiñe con sus colores: es el momento en que aparece la identidad. Al final llama a alTerminar.
 // Si la persona pidió menos movimiento, aparece armada y quieta.
 
 const PIEZA_ARRIBA = "M10,12 H38.5 A17.5,17.5 0 0 1 38.5,47 H36 V59 H20 V47 H10 Z";
 const PIEZA_ABAJO = "M10,53 H18 V61 H38 V53 H54.5 A17.5,17.5 0 0 1 54.5,88 H10 Z";
-const PORTADA = ["#C8662B", "#6B3A1E", "#F3E9D6", "#2F3B2F", "#E3B578", "#8FA3A0", "#D9A441", "#B85C3C", "#F1D9C4", "#7D8B6A"];
+// Sin marca todavía: los colores de BrandIA (paleta Taller), con poco naranja
+const BRANDIA = ["#1E1E1C", "#C9C6BE", "#5C5A54", "#1E1E1C", "#EDECE8", "#C9C6BE", "#FF5C1A", "#5C5A54", "#1E1E1C", "#C9C6BE"];
+
+/** Cuánto esperar a que termine el encastre antes de mostrar el resultado (ms) */
+export const CIERRE = { grande: 1800, chica: 750, revelar: 2800 };
 
 type Casilla = { x: number; y: number; arriba: boolean; color: string; papel: boolean };
 
@@ -49,6 +55,7 @@ export function BDeTarjetas({
   paleta,
   chica = false,
   listo = false,
+  revelar,
   alTerminar,
   className,
 }: {
@@ -56,6 +63,8 @@ export function BDeTarjetas({
   paleta?: Color[];
   chica?: boolean;
   listo?: boolean;
+  /** La paleta de la marca recién hecha: al terminar, la B se tiñe con ella */
+  revelar?: Color[];
   /** Cuando terminó de desarmarse (solo con `listo`) */
   alTerminar?: () => void;
   /** El tamaño: por defecto 270 px de alto como máximo (grande) o 36 px (chica) */
@@ -67,16 +76,8 @@ export function BDeTarjetas({
 
   const colores = useMemo(() => {
     const p = (paleta ?? []).map((c) => c.hex).filter(esHex);
-    return p.length ? p : PORTADA;
+    return p.length ? p : BRANDIA;
   }, [paleta]);
-  const [tinteArriba, tinteAbajo] = useMemo(() => {
-    const p = (paleta ?? []).filter((c) => esHex(c.hex));
-    const de = (rol: string) => p.find((c) => c.rol === rol)?.hex;
-    return p.length
-      ? [de("principal") ?? p[0]!.hex, de("acento") ?? p[1]?.hex ?? p[0]!.hex]
-      : ["var(--grafito)", "var(--naranja)"];
-  }, [paleta]);
-
   useEffect(() => setLista(casillas(colores, paso)), [colores, paso]);
 
   // Armado: las tarjetas llegan y se acomodan en la B. Después, algunas se dan vuelta solas.
@@ -109,47 +110,57 @@ export function BDeTarjetas({
     return () => ctx.revert();
   }, [lista, chica]);
 
-  // Listo: la B se tiñe como el logo (momento de marca) y se desarma hacia afuera
+  // Listo: las tarjetas se tiñen con los colores de las dos piezas, se vuelven las piezas del logo y se encastran
+  // (la lengüeta de arriba entra en la muesca de abajo, back.out(1.6)). Queda el isotipo de BrandIA, en un color.
   useEffect(() => {
     const el = raiz.current;
     if (!listo || !el || !lista.length) return;
+    const piezas = gsap.utils.toArray<HTMLElement>("[data-casilla]", el);
+    const logo = el.querySelector<SVGElement>("[data-logo-b]");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set(piezas, { opacity: 0 });
+      gsap.set(logo, { opacity: 1 });
       alTerminar?.();
       return;
     }
-    const piezas = gsap.utils.toArray<HTMLElement>("[data-casilla]", el);
     // GSAP no anima "var(--…)": se lee el color real del manual
     const css = getComputedStyle(document.documentElement);
-    const real = (v: string) => (v.startsWith("var(") ? css.getPropertyValue(v.slice(4, -1)).trim() : v);
-    const [arriba, abajo] = [real(tinteArriba), real(tinteAbajo)];
+    const real = (v: string) => css.getPropertyValue(v).trim();
+    const [tinta, naranja] = [real("--foreground"), real("--naranja")];
     const ctx = gsap.context(() => {
       gsap.killTweensOf(piezas);
       const t = gsap.timeline({ onComplete: alTerminar });
-      t.to(piezas, { rotationY: 0, duration: 0.3, ease: "power2.out" });
+      t.to(piezas, { rotationY: 0, x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.3, ease: "power2.out" });
       t.to(
         piezas,
         {
-          backgroundColor: (i: number) => (lista[i]?.arriba ? arriba : abajo),
-          duration: 0.6,
+          backgroundColor: (i: number) => (lista[i]?.arriba ? tinta : naranja),
+          duration: 0.5,
           ease: "power2.out",
-          stagger: { each: 0.006, from: "start" },
+          stagger: { each: 0.004, from: "start" },
         },
         "<",
       );
-      t.to("[data-b]", { scale: 1.06, duration: 0.5, ease: "back.out(1.6)" }, ">-0.1");
-      t.to(piezas, {
-        x: () => gsap.utils.random(-320, 320),
-        y: () => gsap.utils.random(-260, 260),
-        rotation: () => gsap.utils.random(-90, 90),
-        opacity: 0,
-        duration: 0.6,
-        ease: "power2.in",
-        stagger: { each: 0.004, from: "center" },
-        delay: 0.3,
-      });
+      // Las piezas del logo aparecen un poco separadas, sobre las tarjetas
+      t.set("[data-pieza-arriba]", { y: -7 });
+      t.set("[data-pieza-abajo]", { y: 7 });
+      t.to(logo, { opacity: 1, duration: 0.35, ease: "power2.out" }, ">-0.05");
+      t.to(piezas, { opacity: 0, scale: 0.6, duration: 0.35, ease: "power2.in", stagger: { each: 0.002, from: "random" } }, "<");
+      // Encastre
+      t.to("[data-pieza-arriba]", { y: 0, duration: 0.5, ease: "back.out(1.6)" }, ">-0.05");
+      t.to("[data-pieza-abajo]", { y: 0, duration: 0.5, ease: "back.out(1.6)" }, "<");
+      t.to(el, { scale: 1.05, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1 }, ">-0.12");
+      // La marca nueva: la B toma sus colores (principal arriba, acento abajo)
+      const nueva = (revelar ?? []).filter((c) => esHex(c.hex));
+      if (nueva.length) {
+        const de = (rol: string) => nueva.find((c) => c.rol === rol)?.hex;
+        t.to("[data-pieza-arriba]", { fill: de("principal") ?? nueva[0]!.hex, duration: 0.6, ease: "power2.inOut" }, ">0.25");
+        t.to("[data-pieza-abajo]", { fill: de("acento") ?? nueva[1]?.hex ?? nueva[0]!.hex, duration: 0.6, ease: "power2.inOut" }, "<0.1");
+      }
+      t.timeScale(chica ? 2.4 : 1);
     }, el);
     return () => ctx.revert();
-  }, [listo, lista, tinteArriba, tinteAbajo, alTerminar]);
+  }, [listo, lista, alTerminar, revelar, chica]);
 
   return (
     <div
@@ -176,6 +187,13 @@ export function BDeTarjetas({
           </span>
         ))}
       </div>
+      {/* El isotipo oficial (public/marca/isotipo-C-b-modular.svg), las dos piezas tal cual: aparece al terminar */}
+      <svg data-logo-b viewBox="0 0 62 76" className="absolute inset-0 size-full text-foreground opacity-0" aria-hidden="true">
+        <g transform="translate(-10,-12)">
+          <path data-pieza-arriba fill="currentColor" d="M10,12 H38.5 A17.5,17.5 0 0 1 38.5,47 H36 V59 H20 V47 H10 Z" />
+          <path data-pieza-abajo fill="var(--naranja)" d="M10,53 H18 V61 H38 V53 H54.5 A17.5,17.5 0 0 1 54.5,88 H10 Z" />
+        </g>
+      </svg>
     </div>
   );
 }

@@ -5,7 +5,8 @@ import { ArrowLeft, ArrowRight, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Armando } from "@/components/entrevista/armando";
+import { Armando, useEspera } from "@/components/entrevista/armando";
+import { CIERRE } from "@/components/entrevista/b-de-tarjetas";
 import { AvisoVistaPrevia, ConVistaPrevia } from "@/components/cobro/vista-previa";
 import { CLAVE_FICHA } from "@/components/entrevista/ficha";
 import { BotonWeb } from "@/components/boton-web";
@@ -166,6 +167,11 @@ export function GenerarMarca() {
   // Lo mismo, para guardar siempre lo último aunque se toquen varios ♥ seguidos
   const gustos = useRef({ caminos: [] as string[], colores: [] as string[] });
   const [pidiendoCaminos, setPidiendoCaminos] = useState(false);
+  const esperaCaminos = useEspera(pidiendoCaminos, CIERRE.chica);
+  // Las esperas largas: al terminar, la B se encastra antes de mostrar el resultado. La de la marca, además,
+  // se tiñe con los colores de la identidad recién hecha (CIERRE.revelar).
+  const esperaDirecciones = useEspera(estado.tipo === "buscando", CIERRE.grande);
+  const esperaMarca = useEspera(estado.tipo === "armando", CIERRE.revelar);
   const [errorCaminos, setErrorCaminos] = useState<string | null>(null);
   const [pedidoCaminos, setPedidoCaminos] = useState("");
 
@@ -535,7 +541,7 @@ export function GenerarMarca() {
           <Nombres brief={ficha.brief} ficha={ficha.texto} onElegir={setNombreElegido} />
         )}
 
-        {estado.tipo === "buscando" && (
+        {esperaDirecciones.mostrar && (
           <div className="mt-16">
             <h2 className={`${s.seCocina} display max-w-[18ch] text-[clamp(2rem,1.4rem+2vw,3rem)]`}>
               Pensando <span className={s.it}>tres</span> caminos para tu marca.
@@ -545,12 +551,12 @@ export function GenerarMarca() {
               Tarda unos 30 segundos.
             </p>
             <div className="mt-8">
-              <Armando que="direcciones" grande />
+              <Armando que="direcciones" grande listo={esperaDirecciones.listo} />
             </div>
           </div>
         )}
 
-        {estado.tipo === "elegir" && (
+        {estado.tipo === "elegir" && !esperaDirecciones.listo && (
           <>
             <div className={`${s.entra} mt-16 mb-8`}>
               {marcaArmada && (
@@ -612,9 +618,9 @@ export function GenerarMarca() {
                   {pidiendoCaminos ? "Pensando caminos…" : "Otros caminos"}
                 </Button>
               </form>
-              {pidiendoCaminos && (
+              {esperaCaminos.mostrar && (
                 <div className="mt-4">
-                  <Armando que="direcciones" />
+                  <Armando que="direcciones" listo={esperaCaminos.listo} />
                 </div>
               )}
               {errorCaminos && (
@@ -626,17 +632,30 @@ export function GenerarMarca() {
           </>
         )}
 
-        {estado.tipo === "armando" && (
+        {(estado.tipo === "armando" || (estado.tipo === "lista" && esperaMarca.listo)) && (
           <div className="flex min-h-[60svh] flex-col items-start justify-center">
-            <p className="label">Elegiste · {estado.direccion.nombre}</p>
+            <p className="label">Elegiste · {estado.direccion?.nombre}</p>
             <h1 className={`${s.seCocina} display mt-3 max-w-[16ch]`}>
-              Estamos armando <span className={s.it}>tu</span> marca.
+              {estado.tipo === "lista" ? (
+                <>
+                  Tu marca <span className={s.it}>está lista.</span>
+                </>
+              ) : (
+                <>
+                  Estamos armando <span className={s.it}>tu</span> marca.
+                </>
+              )}
             </h1>
             <p className="lead mt-4 max-w-[34em] text-base">
               La esencia (con misión y visión), la voz y el tono, los logos y el brandbook completo. Tarda unos 30 segundos.
             </p>
             <div className="mt-8">
-              <Armando que="identidad" grande paleta={estado.direccion.paleta} />
+              <Armando
+                que="identidad"
+                grande
+                listo={esperaMarca.listo}
+                revelar={estado.tipo === "lista" ? estado.identidad.paleta : undefined}
+              />
             </div>
           </div>
         )}
@@ -664,7 +683,7 @@ export function GenerarMarca() {
           </div>
         )}
 
-        {estado.tipo === "lista" && (
+        {estado.tipo === "lista" && !esperaMarca.listo && (
           <ConVistaPrevia>
             <div className={`${s.entra} mt-10 mb-8 flex flex-wrap items-end justify-between gap-4`}>
               <h1 className="display">

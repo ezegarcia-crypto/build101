@@ -18,6 +18,7 @@ export const EJEMPLO = {
   feed: PIZCA.feed,
   web: PIZCA.web,
   fotos: Object.values(PIZCA.fotos),
+  productos: PIZCA.productos.map((p) => ({ nombre: p.nombre, url: (PIZCA.fotos as Record<string, string>)[p.id]! })),
 };
 
 /** Guarda la marca de ejemplo (y sus productos de BranderIA) en esta pestaña */

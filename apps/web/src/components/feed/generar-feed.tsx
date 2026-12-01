@@ -13,7 +13,8 @@ import {
   type MarcaGuardada,
   type PropuestaLogo,
 } from "@/components/brandbook/identidad";
-import { Armando } from "@/components/entrevista/armando";
+import { Armando, useEspera } from "@/components/entrevista/armando";
+import { CIERRE } from "@/components/entrevista/b-de-tarjetas";
 import { CLAVE_FICHA } from "@/components/entrevista/ficha";
 import { Pasos } from "@/components/pasos";
 import type { Brief } from "@/lib/ia/brief";
@@ -221,6 +222,8 @@ export function GenerarFeed() {
   const numero = ver ?? anteriores.length;
   const gustanAca = meGusta.filter((k) => k.startsWith(`${numero}:`)).map((k) => k.slice(k.indexOf(":") + 1));
   const generandoAca = ver === null && generando;
+  // Hasta que llega el plan, la pantalla de espera; al llegar, la B se encastra antes de mostrar el feed
+  const esperaPlan = useEspera(ver === null && (estado.tipo === "cargando" || (!!lote && !lote.plan)), CIERRE.grande);
 
   return (
     <main className="min-h-0 overflow-y-auto">
@@ -279,7 +282,7 @@ export function GenerarFeed() {
         )}
 
         {/* Hasta que llega el plan, la pantalla de espera */}
-        {ver === null && (estado.tipo === "cargando" || (lote && !lote.plan)) && (
+        {esperaPlan.mostrar && (
           <div className="flex min-h-[60svh] flex-col items-start justify-center">
             <h1 className={`${s.seCocina} display max-w-[16ch]`}>
               Armando <span className={s.it}>tu</span> {anteriores.length ? "próximo" : "primer"} feed.
@@ -288,7 +291,17 @@ export function GenerarFeed() {
               Posteos, un carrusel, historias y un reel con la voz, los colores y las letras de{" "}
               {marca?.identidad.nombre ?? "tu marca"}. Tarda alrededor de un minuto, y cada pieza aparece apenas está.
             </p>
-            <div className="mt-8">{lote && <Armando que="feed" mensaje={lote.mensaje} grande paleta={marca?.identidad.paleta} />}</div>
+            <div className="mt-8">
+              {lote && (
+                <Armando
+                  que="feed"
+                  mensaje={esperaPlan.listo ? undefined : lote.mensaje}
+                  grande
+                  paleta={marca?.identidad.paleta}
+                  listo={esperaPlan.listo}
+                />
+              )}
+            </div>
           </div>
         )}
 
@@ -315,7 +328,7 @@ export function GenerarFeed() {
           </div>
         )}
 
-        {lote?.plan && lote.kit && marca && (
+        {lote?.plan && lote.kit && marca && !esperaPlan.listo && (
           <>
             <div className={`${s.entra} mt-10 mb-8 flex flex-wrap items-end justify-between gap-4`}>
               <h1 className="display max-w-[18ch]">

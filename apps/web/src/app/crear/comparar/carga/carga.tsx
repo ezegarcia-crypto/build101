@@ -88,9 +88,9 @@ export function Carga({ nueva }: { nueva: boolean }) {
           </p>
           <div className="mt-8">
             {nueva
-              ? !termino && (
+              ? (
                   <div key={vuelta} className="flex flex-col items-start gap-6 text-sm text-muted-foreground">
-                    <BDeTarjetas paleta={marca?.identidad?.paleta} listo={listo} alTerminar={alTerminar} className="w-[min(46vw,190px)]" />
+                    <BDeTarjetas listo={listo} revelar={marca?.identidad?.paleta} alTerminar={alTerminar} className="w-[min(46vw,190px)]" />
                     {!listo && <span className={s.progreso}>{FRASES[frase]}</span>}
                   </div>
                 )
@@ -113,8 +113,10 @@ export function Carga({ nueva }: { nueva: boolean }) {
           <p className="label">Todas las esperas</p>
           <h2 className="text-3xl">Cada lugar donde la IA piensa</h2>
           <p className="text-sm text-muted-foreground">
-            Las de otra paleta, otros logos y el feed usan los colores de la marca de esta pestaña. Las de la entrevista,
-            los nombres y los caminos, los de la portada: la marca todavía no existe.
+            Mientras piensa: las de otra paleta, otros logos y el feed, con los colores de la marca de esta pestaña; las de
+            la entrevista, los nombres y los caminos, con los de BrandIA (la marca todavía no existe). Con «Terminar la
+            espera», todas se encastran y queda la B de BrandIA. La de arriba, además, se tiñe con los colores de la
+            marca nueva.
           </p>
         </div>
         <ul className="grid gap-3 md:grid-cols-2">
@@ -122,7 +124,7 @@ export function Carga({ nueva }: { nueva: boolean }) {
             <li key={e.donde} className={`flex flex-col gap-4 rounded-[14px] border bg-card p-5 ${e.grande ? "md:row-span-2" : ""}`}>
               <p className="label">{e.donde}</p>
               <div className={e.caja ? "rounded-[4px] bg-background p-4 text-foreground" : ""}>
-                {nueva ? <Armando key={vuelta} que={e.que} grande={e.grande} /> : <ArmandoAntes frase={e.frase} />}
+                {nueva ? <Armando key={vuelta} que={e.que} grande={e.grande} listo={listo} /> : <ArmandoAntes frase={e.frase} />}
               </div>
             </li>
           ))}

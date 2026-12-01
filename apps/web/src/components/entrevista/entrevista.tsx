@@ -11,7 +11,9 @@ import { Pasos } from "@/components/pasos";
 
 import { CLAVE_DIRECCIONES, CLAVE_IDENTIDAD } from "@/components/brandbook/identidad";
 
-import { Armando } from "./armando";
+import { Armando, useEspera } from "./armando";
+import { CIERRE } from "@/components/entrevista/b-de-tarjetas";
+
 import s from "./entrevista.module.css";
 import { CLAVE_FICHA, Ficha, type FichaMarca } from "./ficha";
 import { MAXIMO_SEGUNDOS, minutos, useGrabadora } from "./grabadora";
@@ -178,6 +180,8 @@ export function Entrevista() {
     (status === "submitted" ||
       armandoFicha ||
       (status === "streaming" && ultimo?.role === "assistant" && !textoDe(ultimo)));
+  // Cuando BrandIA termina de pensar, la B chica se encastra (CIERRE.chica) al lado de la respuesta
+  const espera = useEspera(cargando, CIERRE.chica);
 
   useEffect(() => {
     if (ficha) sessionStorage.setItem(CLAVE_FICHA, JSON.stringify(ficha));
@@ -255,9 +259,9 @@ export function Entrevista() {
             );
           })}
 
-          {cargando && (
+          {espera.mostrar && (
             <div className={`${s.entra} self-start px-1 py-2`}>
-              <Armando que={armandoFicha ? "ficha" : "pregunta"} />
+              <Armando que={armandoFicha ? "ficha" : "pregunta"} listo={espera.listo} />
             </div>
           )}
 

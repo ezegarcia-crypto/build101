@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { CLAVE_IDENTIDAD, type Color } from "@/components/brandbook/identidad";
 
@@ -56,11 +56,17 @@ export function Armando({
   mensaje,
   grande = false,
   paleta,
+  listo = false,
+  revelar,
 }: {
   que?: keyof typeof FRASES;
   mensaje?: string;
   grande?: boolean;
   paleta?: Color[];
+  /** La IA termino: la B se encastra (ver useEspera) */
+  listo?: boolean;
+  /** La paleta de la marca recién hecha: al encastrarse, la B se tiñe con ella */
+  revelar?: Color[];
 }) {
   const frases = FRASES[que];
   const [i, setI] = useState(0);
@@ -84,10 +90,18 @@ export function Armando({
       role="status"
       aria-live="polite"
     >
-      <BDeTarjetas chica={!grande} paleta={paleta ?? (usaMarca ? deLaPestana : undefined)} className={grande ? "w-[min(46vw,190px)]" : undefined} />
-      <span key={mensaje ?? `${que}-${i}`} className={s.progreso}>
-        {mensaje ?? frases[i]}
-      </span>
+      <BDeTarjetas
+        chica={!grande}
+        paleta={paleta ?? (usaMarca ? deLaPestana : undefined)}
+        listo={listo}
+        revelar={revelar}
+        className={grande ? "w-[min(46vw,190px)]" : undefined}
+      />
+      {!listo && (
+        <span key={mensaje ?? `${que}-${i}`} className={s.progreso}>
+          {mensaje ?? frases[i]}
+        </span>
+      )}
     </div>
   );
 }
@@ -105,4 +119,24 @@ export function usePaletaDeLaPestana() {
     }
   });
   return paleta;
+}
+
+/**
+ * Para que se vea el encastre de la B: cuando `ocupado` pasa a false, la espera sigue a la vista `ms` milisegundos
+ * más, con `listo` en true. Las pantallas muestran la espera mientras `mostrar` y esconden el resultado mientras
+ * `listo` (en las esperas cortas, el resultado ya puede verse: la B chica se cierra al lado).
+ */
+export function useEspera(ocupado: boolean, ms: number) {
+  const [cerrando, setCerrando] = useState(false);
+  const antes = useRef(ocupado);
+  useEffect(() => {
+    const termino = antes.current && !ocupado;
+    antes.current = ocupado;
+    if (ocupado) return setCerrando(false);
+    if (!termino) return;
+    setCerrando(true);
+    const t = window.setTimeout(() => setCerrando(false), ms);
+    return () => window.clearTimeout(t);
+  }, [ocupado, ms]);
+  return { mostrar: ocupado || cerrando, listo: cerrando && !ocupado };
 }
