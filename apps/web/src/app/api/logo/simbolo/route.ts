@@ -6,7 +6,7 @@ import { etiquetar, medir, senalDelPedido } from "@/lib/ia/gastos";
 import { MODELO_IMAGEN_RESPALDO } from "@/lib/ia/logo";
 
 // Solo el símbolo del logo elegido: la IA recibe el logo completo (el que dibujó Recraft) y le saca el texto,
-// sin redibujar el símbolo (en un sello que quedaría vacío, deja el contenedor con la inicial). Es una de las 4 versiones del logo (completo, solo el nombre, solo el símbolo y
+// sin redibujar el símbolo (si el nombre va adentro de un bloque o sello que quedaría vacío, deja el bloque con la inicial). Es una de las 4 versiones del logo (completo, solo el nombre, solo el símbolo y
 // negativo); las otras tres las arma la pantalla en código. La pantalla la pide UNA vez, cuando se elige el
 // logo, y guarda el resultado. Si sale mal (o vacío), la pantalla avisa y usa el símbolo SVG de la identidad.
 // Mismo modelo y misma forma que BranderIA (imagen de referencia + pedido): gpt-image-2, ~15 s.
@@ -23,14 +23,15 @@ const entrada = z.object({
   tipo: z.enum(["simbolo_y_logotipo", "solo_logotipo", "sello", "monograma"]).optional(),
 });
 
-/** La inicial de la marca (la primera letra o número del nombre), para el símbolo de un sello que queda vacío */
+/** La inicial de la marca (la primera letra o número del nombre), para el símbolo de un contenedor que queda vacío */
 function inicialDe(nombre: string) {
   return nombre.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? "";
 }
 
-// El sello (el nombre adentro de un bloque, una placa o un escudo) es el caso difícil: si se le saca el nombre,
-// muchas veces queda el contenedor vacío o con un detalle chiquito, que no sirve como símbolo. Ahí, como hacen
-// las marcas con su ícono de app, el símbolo es el mismo contenedor con la inicial adentro.
+// El caso difícil es el nombre adentro de un contenedor (un bloque, una etiqueta, una placa, un sello): si se le
+// saca el nombre, queda el contenedor vacío o con un detalle chiquito, que no sirve como símbolo. Ahí, como hacen
+// las marcas con su ícono de app, el símbolo es el mismo contenedor con la inicial adentro. Vale para cualquier
+// tipo (la IA del logo a veces llama "solo el nombre" a un bloque con el nombre adentro), salvo el monograma.
 function pedido(nombre: string, tipo?: string) {
   if (tipo === "monograma")
     return [
@@ -38,20 +39,16 @@ function pedido(nombre: string, tipo?: string) {
       "This logo is a monogram: keep the monogram (the initials as a graphic mark, with its shape) exactly as it is: same shape, same colors, same proportions, same line weight. Do not redraw it, do not add anything new.",
     ];
   const inicial = inicialDe(nombre);
-  if (tipo === "sello" && inicial)
-    return [
-      `Edit this logo. It is a seal, badge or block: a container shape with the brand name "${nombre}" inside or around it.`,
-      "Make the SYMBOL version of it: keep the container shape exactly as it is (same shape, same colors, same proportions, same outline) and remove all the words, letters and taglines.",
-      "If the container also has a drawing or icon of its own, big enough to be recognized, keep that drawing in its place, unchanged.",
-      `If removing the words would leave the container empty, or with only a tiny detail, place the single letter "${inicial}" inside it, centered and large (filling about half of the container), in the same lettering style, weight and color the name had. Only that one letter.`,
-      "The result must never be an empty shape.",
-    ];
   return [
     `Edit this logo. Remove ALL the text and lettering: the brand name "${nombre}" and any other words, letters or taglines.`,
-    "Keep ONLY the graphic symbol, exactly as it is: same shape, same colors, same proportions, same line weight. Do not redraw it, do not add anything new.",
+    "Keep ONLY the graphic symbol, exactly as it is: same shape, same colors, same proportions, same line weight. Do not redraw it.",
     tipo === "sello"
       ? "This logo is a seal or badge: keep the graphic emblem (the icon or drawing inside it, or the container shape if there is no icon)."
       : "",
+    inicial
+      ? `Special case: if the name sits INSIDE a container shape (a block, label, badge or seal) and, without the words, that container would be left empty or with only small details (dots, tufts, little lines), then the symbol is that same container, unchanged, with the single letter "${inicial}" inside it: centered, large (about half of the container), in the same lettering style, weight and color the name had. That letter is the only text allowed, and the result must never be an empty shape.`
+      : "",
+    "Apart from that, do not add anything new.",
   ];
 }
 
@@ -60,7 +57,7 @@ export const POST = medir("logo-simbolo", async (req: Request) => {
   if (e instanceof Response) return e;
 
   const logo = Buffer.from(e.logo.slice(e.logo.indexOf(",") + 1), "base64");
-  const conInicial = e.tipo === "sello" && !!inicialDe(e.nombre);
+  const conInicial = e.tipo !== "monograma" && !!inicialDe(e.nombre);
   const prompt = [
     ...pedido(e.nombre, e.tipo),
     "Center the symbol alone on a plain pure white background, with generous margin around it.",
