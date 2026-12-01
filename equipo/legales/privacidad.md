@@ -9,8 +9,7 @@
 > - **[CONFIRMAR]**: lo tiene que confirmar el contador o un abogado, o el servicio que se nombra.
 >
 > El texto describe lo que la app guarda **hoy** (`main` al 30/11) más lo que suma el cobro de Eze. Si cambia lo
-> que se guarda, este texto cambia con eso. Ver "Lo que encontré revisando la app", al final: hay un punto para
-> arreglar antes de la beta paga.
+> que se guarda, este texto cambia con eso. Ver "Lo que encontré revisando la app", al final.
 
 ---
 
@@ -93,14 +92,9 @@ Si cambiamos esta política, te avisamos por mail antes de que empiece a valer.
 
 ### Lo que encontré revisando la app (30/11)
 
-1. **Los audios y las imágenes de las pruebas están en una carpeta pública de Supabase** (`pruebas`, ver
-   `apps/web/supabase/pruebas.sql`). Cualquiera que tenga el link puede escuchar un audio. El nombre de cada
-   archivo es al azar y no se puede adivinar, pero un link que se comparte por error queda abierto para siempre.
-   Los audios son la voz de la persona: es un dato personal. **Propuesta: pasar la carpeta a privada y que el
-   panel `/pruebas` use links que vencen, antes de la beta paga.** Es de Eze (lib/pruebas.ts); no lo toqué.
-2. **La tabla `pruebas` guarda todo** lo que entra y sale de la IA, sin fecha de borrado. Hace falta decidir
+1. **La tabla `pruebas` guarda todo** lo que entra y sale de la IA, sin fecha de borrado. Hace falta decidir
    cuánto tiempo se guarda (arriba, "Cuánto tiempo") y tener cómo borrar lo de una persona cuando lo pide.
-3. **La lista de espera** (`/lista-de-espera`) tiene lugar para el píxel de Meta, hoy vacío. Si se activa para la
+2. **La lista de espera** (`/lista-de-espera`) tiene lugar para el píxel de Meta, hoy vacío. Si se activa para la
    pauta, este texto tiene que decir que se usa una cookie de Meta para medir los anuncios, y la página tiene que
    pedir permiso antes.
 
@@ -110,7 +104,6 @@ Si cambiamos esta política, te avisamos por mail antes de que empiece a valer.
 2. ¿Usamos las conversaciones para mejorar BrandIA? Propuesta: **sí, sin nombre ni contacto**, con la opción de
    pedir que no.
 3. Cuánto tiempo se guarda lo que se armó sin cuenta.
-4. ¿Pasamos la carpeta de audios a privada antes de la beta paga? (punto 1 de arriba)
 
 ### Lo que hay que preguntarle al contador o a un abogado
 

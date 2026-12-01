@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createContext, useContext, useEffect, useState } from "react";
 
 import { svgConTamano } from "@/components/brandbook/identidad";
-import { type EstadoDeLaMarca, estadoDeLaMarca } from "@/lib/cobro-pantallas";
+import { type EstadoDeLaMarca, estadoDeLaMarca, vistaPreviaActiva } from "@/lib/cobro-pantallas";
 
 import { AvisoDevuelta, AvisoPendiente } from "./aviso-marca";
 
@@ -14,10 +14,15 @@ import { AvisoDevuelta, AvisoPendiente } from "./aviso-marca";
 
 const Estado = createContext<EstadoDeLaMarca | null>(null);
 
-/** Envuelve una pantalla: lo que está adentro se ve como vista previa si la marca no está paga. */
+/**
+ * Envuelve una pantalla: lo que está adentro se ve como vista previa si la marca no está paga.
+ * Mientras el cobro sea de mentira, solo si se simuló un estado en la muestra (vistaPreviaActiva).
+ */
 export function ConVistaPrevia({ children }: { children: React.ReactNode }) {
   const estado = useEstadoDeLaMarca();
-  return <Estado.Provider value={estado}>{children}</Estado.Provider>;
+  const [activa, setActiva] = useState(false);
+  useEffect(() => setActiva(vistaPreviaActiva()), []);
+  return <Estado.Provider value={activa ? estado : null}>{children}</Estado.Provider>;
 }
 
 /** true si lo de adentro se ve como vista previa: la marca no está paga (sin pagar, pendiente o devuelta). */

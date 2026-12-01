@@ -83,7 +83,8 @@ export function Desbloquear() {
   }, []);
 
   async function pagar() {
-    if (abriendo.current || desbloqueada) return;
+    // Mientras el cobro sea de mentira, el botón no lleva a ningún lado (ni a la muestra): todavía no se cobra.
+    if (COBRO_DE_MENTIRA || abriendo.current || desbloqueada) return;
     abriendo.current = true;
     setPagando(true);
     setError("");
@@ -183,11 +184,17 @@ export function Desbloquear() {
                 <Button
                   size="lg"
                   onClick={pagar}
-                  disabled={pagando || !marca}
+                  disabled={COBRO_DE_MENTIRA || pagando || !marca}
+                  aria-describedby={COBRO_DE_MENTIRA ? "todavia-no-se-cobra" : undefined}
                   className="border-transparent bg-primary-foreground text-primary hover:bg-primary-foreground/90"
                 >
                   {pagando ? "Abriendo el pago…" : "Comprar mi marca"} <ArrowRight data-icon="inline-end" />
                 </Button>
+              )}
+              {COBRO_DE_MENTIRA && !pendiente && (
+                <p id="todavia-no-se-cobra" className="text-center text-sm font-semibold">
+                  Todavía no se cobra: muy pronto vas a poder comprarla acá.
+                </p>
               )}
               {error && (
                 <p role="alert" className="text-sm font-semibold">

@@ -188,20 +188,33 @@ export async function misFacturas(): Promise<Factura[]> {
 /** Solo para la mentira: el estado de la marca que se simula en esta pestaña. Se borra con el cobro real. */
 export const CLAVE_SIMULADA = "brandia:cobro-de-mentira";
 
-function simulado(): EstadoMarca {
+function leerSimulado(): EstadoMarca | null {
   try {
     const v = sessionStorage.getItem(CLAVE_SIMULADA);
-    if (v === "pendiente" || v === "pagada" || v === "devuelta") return v;
+    if (v === "sin-pagar" || v === "pendiente" || v === "pagada" || v === "devuelta") return v;
   } catch {}
-  return "sin-pagar";
+  return null;
+}
+
+function simulado(): EstadoMarca {
+  return leerSimulado() ?? "sin-pagar";
 }
 
 /** Simula un estado de la marca en esta pestaña (desde la muestra). */
 export function simularEstado(estado: EstadoMarca) {
   try {
-    if (estado === "sin-pagar") sessionStorage.removeItem(CLAVE_SIMULADA);
-    else sessionStorage.setItem(CLAVE_SIMULADA, estado);
+    sessionStorage.setItem(CLAVE_SIMULADA, estado);
   } catch {}
+}
+
+/**
+ * Si el brandbook se muestra como vista previa (logo en baja con marca de agua y descargas con candado).
+ * Con el cobro de verdad, siempre: lo decide estadoDeLaMarca(). Mientras sea de mentira, solo si el equipo simuló
+ * un estado en esta pestaña desde /crear/muestra-cobro. Si no, la marca se ve y se descarga entera, como antes
+ * del cobro: nadie puede pagar todavía, así que nadie queda trabado.
+ */
+export function vistaPreviaActiva(): boolean {
+  return !COBRO_DE_MENTIRA || leerSimulado() !== null;
 }
 
 const esperar = () => new Promise((r) => setTimeout(r, 900));

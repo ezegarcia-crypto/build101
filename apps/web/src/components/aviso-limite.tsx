@@ -17,7 +17,7 @@ const TEXTOS: Record<TipoLimite, { titulo: string; clave: string; texto: string;
     titulo: "Ya usaste tu",
     clave: "prueba gratis.",
     texto:
-      "Lo que generaste sigue acá, en vista previa. Para llevarte tu marca en alta y seguir creando, desbloqueala.",
+      "Lo que generaste sigue acá: no se pierde nada. Si te gustó, comprala y es tuya, en alta y para usarla donde quieras.",
     boton: "Comprar mi marca",
     href: "/crear/desbloquear",
   },
