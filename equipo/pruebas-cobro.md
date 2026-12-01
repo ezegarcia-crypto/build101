@@ -42,7 +42,7 @@ Columnas: **Compu** y **Celular** se completan con ✅ (pasó), ❌ (falló, y q
 
 | # | Caso | Cómo | Qué tiene que pasar | Compu | Celular | Notas |
 |---|---|---|---|---|---|---|
-| 08 | **Suscripción** | "Suscribirme", pagar con `APRO` | La cuenta dice "Activo (Modo prueba)" con la fecha del próximo cobro. Se habilitan los contenidos del mes. En el panel: suscripción activa, pago aprobado, factura | — | — | |
+| 08 | **Suscripción** | "Suscribirme", pagar con `APRO` | La cuenta dice "Activa" y "Modo prueba: no se cobra de verdad", con la fecha del próximo cobro. Se habilitan los contenidos del mes. En el panel: suscripción activa, pago aprobado, factura | — | — | |
 | 09 | **Baja** | Con la suscripción del caso 08, darse de baja desde la cuenta | Un solo clic (más la confirmación). Sigue activa hasta el fin del mes pago y no se cobra más. En el panel: "Dadas de baja" | — | — | |
 | 10 | **Renovación** | Suscripción de prueba con frecuencia corta (la arma Eze, C9b) y esperar el segundo cobro | Entra el segundo cobro solo, la suscripción sigue activa con la fecha nueva y sale otra factura | — | — | |
 | 11 | **Cobro mensual fallido** | Como el 10, pero la tarjeta rechaza el segundo cobro (pedirle a Eze cómo forzarlo en modo prueba) | En el panel: "Cobro fallido" en "Para revisar". La persona recibe un aviso y tiene unos días de gracia antes de que se pause (C9) | — | — | |
