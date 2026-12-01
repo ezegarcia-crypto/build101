@@ -1,0 +1,519 @@
+{
+ "_nota": "Marca de prueba del equipo (Pizca, /pruebas, 16/11). Lo generó la IA en esa prueba; acá se usa solo como ejemplo en /crear/comparar. Sin datos de contacto.",
+ "brief": {
+  "marca": {
+   "rubro": "Cumpleaños y talleres de ciencia para niños",
+   "trato": "vos",
+   "nombre": "Pizca",
+   "ubicacion": "Montevideo y Ciudad de la Costa, Uruguay",
+   "necesita_nombre": true
+  },
+  "gustos": {
+   "colores_no": [],
+   "colores_si": [],
+   "no_parecerse_a": [
+    "Típico científico loco con el pelo parado",
+    "Tubos de ensayo de colores fosforescentes",
+    "Un colegio aburrido"
+   ],
+   "marcas_admiradas": []
+  },
+  "huecos": [
+   "Marcas que admira",
+   "Colores que le gustan",
+   "Colores que no quiere",
+   "Posición de precio",
+   "Trato con los clientes (vos, tú o usted) no confirmado; se asumió vos",
+   "Tres palabras exactas de personalidad: se dedujeron de lo que dijo",
+   "Algo obligatorio que deba estar sí o sí"
+  ],
+  "negocio": {
+   "canales": [
+    "Instagram (a crear)",
+    "Web (a crear)",
+    "Ferias para niños",
+    "Colegios",
+    "Recomendación boca a boca"
+   ],
+   "que_hace": "Cumpleaños de ciencia para chicos de 6 a 11 años (volcanes, slime, cohetes de agua, hielo seco) donde los chicos experimentan ellos mismos, no es un show para mirar. También talleres en ferias para niños y colegios. Va a casas, salones y colegios.",
+   "diferencial": "Todo es seguro de verdad, pensado por una profe de química. Los chicos se llevan lo que hicieron. Los padres dicen que es el único cumple donde los chicos no terminan corriendo como locos.",
+   "posicion_precio": "sin_dato"
+  },
+  "publico": {
+   "que_busca": "Que los chicos tengan ganas y se diviertan experimentando, y que los padres puedan confiar en la seguridad de la actividad.",
+   "edad_aprox": "Niños de 6 a 11 años",
+   "descripcion": "Padres que contratan cumpleaños para sus hijos, y colegios y ferias que contratan talleres. Los chicos participantes tienen entre 6 y 11 años."
+  },
+  "version": "0.2",
+  "referencias": [],
+  "marca_actual": {
+   "logo": "Globolandia",
+   "gusta": [],
+   "no_gusta": [
+    "El nombre Globolandia ya no representa lo que hace (ahora es ciencia)"
+   ]
+  },
+  "personalidad": {
+   "palabras_no": [
+    "científico loco con el pelo parado",
+    "tubos de ensayo de colores fosforescentes",
+    "colegio aburrido"
+   ],
+   "palabras_si": [
+    "que dé ganas a los chicos",
+    "confiable para los padres",
+    "seguro"
+   ]
+  },
+  "restricciones": {
+   "a_conservar": [],
+   "obligatorio": []
+  },
+  "tipo_proyecto": "nueva",
+  "direccion_elegida": null,
+  "aplicaciones_prioritarias": [
+   "Instagram",
+   "Web",
+   "Ferias para niños",
+   "Colegios"
+  ]
+ },
+ "identidad": {
+  "voz": {
+   "tono": [
+    {
+     "como": "Entusiasta y concreto: cuenta qué van a hacer los chicos y deja la seguridad a la vista.",
+     "ejemplo": "Los chicos arman su propio volcán, hacen slime y lanzan cohetes de agua. Y se llevan lo que hicieron.",
+     "momento": "Vender un cumpleaños"
+    },
+    {
+     "como": "Calmo y directo: explica sin vueltas y sin dramatizar.",
+     "ejemplo": "Es una pregunta importante. Todas las actividades las pensó una profe de química para que los chicos puedan experimentar con tranquilidad. Te cuento cómo funciona cada una.",
+     "momento": "Responder una duda sobre seguridad"
+    },
+    {
+     "como": "Alegre y cálido, con foco en lo que lograron los chicos.",
+     "ejemplo": "¡Qué tarde! Hicieron volcanes, mezclaron colores y se fueron con su slime. Gracias por dejarnos ser parte del cumple.",
+     "momento": "Celebrar"
+    },
+    {
+     "como": "Claro y ordenado, con frases cortas y sin vueltas.",
+     "ejemplo": "El taller dura lo que necesite la actividad. Cada chico trabaja con sus propios materiales y arma algo que se lleva a casa.",
+     "momento": "Explicar algo a padres o colegios"
+    }
+   ],
+   "rasgos": [
+    {
+     "es": "Hacer preguntas, proponer y sacar una sonrisa sin esfuerzo",
+     "no_es": "hablar como si los adultos fueran chicos ni llenar todo de exclamaciones",
+     "rasgo": "Juguetona"
+    },
+    {
+     "es": "Decir con claridad qué se hace y cómo se cuida a los chicos",
+     "no_es": "usar tecnicismos ni meter miedo para vender",
+     "rasgo": "Segura"
+    },
+    {
+     "es": "Dejar siempre un dato o un giro que despierte curiosidad",
+     "no_es": "prometer magia ni exagerar lo que pasa en el cumple",
+     "rasgo": "Sorprendente"
+    }
+   ],
+   "resumen": "Pizca habla como una profe que disfruta lo que hace: con curiosidad, buen humor y claridad. Les da ganas a los chicos y tranquilidad a los adultos.",
+   "ejemplos": {
+    "cartel": "Hoy hacemos ciencia. Con las manos, sin apuro y con todo bajo control.",
+    "posteo": "Hola, somos Pizca. Hacemos cumpleaños y talleres de ciencia para chicos de 6 a 11 años. Acá nadie mira: los chicos mezclan, arman y prueban ellos mismos. Todo está pensado por una profe de química para que sea seguro, y al final cada uno se lleva lo que hizo. Si querés un cumple distinto, escribinos.",
+    "bio_instagram": "Cumples y talleres de ciencia para chicos de 6 a 11. Experimentan ellos y se llevan lo que hicieron. Montevideo y Ciudad de la Costa.",
+    "respuesta_cliente": "¡Hola! Sí, hacemos cumpleaños de ciencia para chicos de 6 a 11 años. Ellos hacen los experimentos: volcanes, slime, cohetes de agua y más. Todo está pensado por una profe de química para que sea seguro, y cada chico se lleva lo que hizo. ¿Para cuántos chicos sería y dónde lo harías?"
+   },
+   "palabras_no": [
+    "científico loco",
+    "show para mirar",
+    "explosivo",
+    "fosforescente",
+    "clase aburrida"
+   ],
+   "palabras_si": [
+    "experimentar",
+    "probar",
+    "mezclar",
+    "una pizca",
+    "sorpresa",
+    "se llevan lo que hicieron"
+   ]
+  },
+  "logo": {
+   "tipo": "solo_logotipo",
+   "explicacion": "Es una gota de repollo violeta que cambia a verde agua desde abajo cuando le cae una pizca. Así se ve en un gesto simple la sorpresa del experimento del cambio de color. Las formas son redondas y suaves, sin tubos ni nada fosforescente, para que a los chicos les dé curiosidad y a los padres les transmita calma.",
+   "isotipo_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path d=\"M50 12 C50 12 24 42 24 62 A26 26 0 0 0 76 62 C76 42 50 12 50 12 Z\" fill=\"#6B3FA0\"/><path d=\"M24 62 C34 52 42 54 50 62 C58 70 66 72 76 62 A26 26 0 0 1 24 62 Z\" fill=\"#3FA796\"/><circle cx=\"72\" cy=\"22\" r=\"6\" fill=\"#3FA796\"/></svg>"
+  },
+  "estilo": {
+   "fotografia": "Luz natural y colores reales. Encuadres cercanos y a la altura de los chicos, con las manos mezclando, vertiendo y armando en primer plano. Se muestran nenas y nenes por igual, el resultado de cada experimento y siempre un adulto cerca, atento. Sin fondos armados ni poses.",
+   "uso_de_colores": "El violeta Repollo violeta (#6B3FA0) lleva la marca y da la confianza que buscan los padres. El verde agua (#3FA796) acompaña como apoyo, y el rosa (#E8527A) aparece solo en pequeños toques de sorpresa, nunca como color dominante, para que la marca no se lea \"para nenas\". El fondo es Espuma de jabón (#F7F2FB) y el texto va en Repollo bien oscuro (#2A1F3D).",
+   "iconos_e_ilustracion": "Manchas y gotas suaves que se superponen, como colores que se mezclan, con trazo redondeado y grueso. Burbujas, cohetes y volcanes simples. No se usan tubos de ensayo de colores fosforescentes ni científicos con el pelo parado."
+  },
+  "nombre": "Pizca",
+  "paleta": [
+   {
+    "hex": "#F7F2FB",
+    "rol": "fondo",
+    "nombre": "Espuma de jabón"
+   },
+   {
+    "hex": "#2A1F3D",
+    "rol": "texto",
+    "nombre": "Repollo bien oscuro"
+   },
+   {
+    "hex": "#6B3FA0",
+    "rol": "principal",
+    "nombre": "Repollo violeta"
+   },
+   {
+    "hex": "#E8527A",
+    "rol": "acento",
+    "nombre": "Vinagre sobre el repollo"
+   },
+   {
+    "hex": "#3FA796",
+    "rol": "apoyo",
+    "nombre": "Bicarbonato en el repollo"
+   }
+  ],
+  "esencia": {
+   "idea": "Pizca hace cumpleaños y talleres donde los chicos hacen ciencia con sus propias manos, con la tranquilidad de que todo está pensado para que sea seguro.",
+   "mision": "Hacemos cumpleaños y talleres de ciencia para chicos de 6 a 11 años en casas, salones, colegios y ferias de Montevideo y Ciudad de la Costa. Los chicos experimentan ellos mismos con actividades pensadas por una profe de química y se llevan lo que hicieron.",
+   "vision": "Ser el cumpleaños de ciencia que las familias de Montevideo y Ciudad de la Costa piensan primero cuando quieren algo distinto, y el taller que colegios y ferias vuelven a contratar.",
+   "promesa": "Tu hijo va a experimentar de verdad, se va a divertir y se va a llevar lo que hizo, y vos vas a poder confiar en que todo es seguro.",
+   "publico": "Madres y padres de Montevideo y Ciudad de la Costa que buscan un cumple que sus hijos de 6 a 11 años disfruten y que no termine en descontrol, y colegios y ferias para niños que necesitan un taller en el que se pueda confiar.",
+   "valores": [
+    {
+     "valor": "Seguridad de verdad",
+     "significa": "Cada experimento está pensado antes por una profe de química. Si algo no se puede hacer con tranquilidad, no entra en el cumple."
+    },
+    {
+     "valor": "Manos a la obra",
+     "significa": "Los chicos mezclan, arman y prueban ellos mismos. Nadie se queda mirando y cada uno se lleva lo que hizo."
+    },
+    {
+     "valor": "Curiosidad con los pies en la tierra",
+     "significa": "Sorprendemos con cosas que pasan de verdad y se pueden explicar, sin trucos ni exageraciones."
+    }
+   ],
+   "proposito": "Que los chicos descubran que la ciencia se hace con las manos y da ganas de seguir probando, y que los adultos puedan dejarlos experimentar sin estar preocupados.",
+   "posicionamiento": "Para padres, colegios y ferias que quieren una actividad en la que los chicos de 6 a 11 años hagan los experimentos ellos mismos, Pizca ofrece cumpleaños y talleres de ciencia pensados por una profe de química, divertidos y seguros, sin show para mirar."
+  },
+  "eslogan": "Una pizca de ciencia, un montón de ganas.",
+  "brandbook": {
+   "aplicaciones": [
+    {
+     "como": "Fotos de manos en acción, con manchas y gotas como fondo de las piezas. Los títulos van en Baloo 2 grande y la bio en voz de Pizca, con zona y rango de edad.",
+     "donde": "Instagram"
+    },
+    {
+     "como": "Fondo Espuma de jabón, títulos violetas y botones de contacto en rosa. Arriba de todo, qué hacen los chicos y que está pensado por una profe de química.",
+     "donde": "Web"
+    },
+    {
+     "como": "Cartel grande con el nombre de colores sobre violeta, una frase corta y manchas de color a la altura de los chicos para que se acerquen.",
+     "donde": "Ferias para niños"
+    },
+    {
+     "como": "Propuestas y folletos prolijos en DM Sans, con el detalle de cada actividad y la seguridad bien explicada, para que la dirección y las familias puedan confiar.",
+     "donde": "Colegios"
+    }
+   ],
+   "introduccion": "Pizca es una marca de cumpleaños y talleres de ciencia para chicos de 6 a 11 años en Montevideo y Ciudad de la Costa. Nació para que los chicos hagan los experimentos con sus propias manos, con actividades pensadas por una profe de química y la seguridad como base. Su identidad parte del experimento del repollo colorado, que cambia de color según lo que le echás: una sorpresa real, sin trucos. Este manual explica cómo usar el nombre, los colores, las formas y la voz para que Pizca se vea y suene siempre igual: juguetona, segura y sorprendente.",
+   "usos_correctos": [
+    "Escribir el nombre Pizca con las letras cambiando de color a lo largo de la palabra, sobre fondo claro u oscuro con buen contraste.",
+    "Usar el violeta como color principal y el rosa solo en detalles pequeños.",
+    "Titular con Baloo 2 y escribir los textos largos con DM Sans.",
+    "Mostrar siempre chicos haciendo, no mirando, y dejar visible que los adultos están cerca."
+   ],
+   "usos_incorrectos": [
+    "Llenar una pieza de rosa hasta que la marca se lea solo \"para nenas\".",
+    "Dibujar científicos locos con el pelo parado, tubos de ensayo de colores fosforescentes o aulas aburridas.",
+    "Usar otra tipografía en títulos o cambiar el orden de los colores del logotipo.",
+    "Prometer magia o efectos espectaculares que no son lo que pasa en el cumple."
+   ]
+  },
+  "direccion": {
+   "id": "B",
+   "idea": "Una marca que juega con el experimento del repollo colorado, que cambia de color según lo que le echás, para que cada cosa se vea como una pequeña sorpresa.",
+   "formas": "Manchas y gotas suaves que se superponen, como colores que se mezclan.",
+   "nombre": "Repollo violeta",
+   "palabras": [
+    "Sorprendente",
+    "Juguetona",
+    "Segura"
+   ]
+  },
+  "fuentes_url": "https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&family=DM+Sans:wght@400;700&display=swap",
+  "tipografias": {
+   "texto": "DM Sans",
+   "titulos": "Baloo 2"
+  },
+  "comprobaciones": [
+   {
+    "ok": true,
+    "que": "Contraste del texto",
+    "detalle": "14.0 a 1 (mínimo AA: 4,5)"
+   },
+   {
+    "ok": true,
+    "que": "Color principal",
+    "detalle": "6.7 a 1 sobre el fondo: sirve para títulos y formas grandes"
+   },
+   {
+    "ok": true,
+    "que": "Tipografías",
+    "detalle": "Baloo 2 y DM Sans existen en Google Fonts"
+   },
+   {
+    "ok": true,
+    "que": "Logo",
+    "detalle": "SVG válido y seguro"
+   }
+  ]
+ },
+ "logos": [
+  {
+   "tipo": "simbolo_y_logotipo",
+   "concepto": "",
+   "colores": [],
+   "pedido": "",
+   "imagen": "/ejemplo-pizca/logo.png",
+   "modelo": "recraft/recraft-v4.1",
+   "segundos": 0
+  }
+ ],
+ "productos": [
+  {
+   "color": "marca",
+   "escena": "un banner enrollable con la marca, parado en un puesto de feria con una mesa de experimentos y varios vasitos delante",
+   "nombre": "Banners enrollables",
+   "detalle": "Lona con base de aluminio",
+   "estampa": "logo-frase",
+   "por_que": "Marcan el puesto en las ferias para niños y en los colegios, donde la marca tiene que verse primero.",
+   "tecnica": "impresión en lona",
+   "cantidad_paso": 1,
+   "cantidad_minima": 1,
+   "cantidad_tipica": 2,
+   "id": "p1"
+  },
+  {
+   "color": "marca",
+   "escena": "un delantal infantil de gabardina colgado de una percha de madera contra una pared blanca, con una mesa de experimentos de fondo",
+   "nombre": "Delantales infantiles",
+   "detalle": "Gabardina lavable",
+   "estampa": "logo",
+   "por_que": "Los chicos experimentan ellos mismos en los cumpleaños y se protegen la ropa, y además se los pueden llevar de recuerdo.",
+   "tecnica": "estampado textil",
+   "cantidad_paso": 5,
+   "cantidad_minima": 10,
+   "cantidad_tipica": 30,
+   "id": "p2"
+  },
+  {
+   "color": "claro",
+   "escena": "un guardapolvo blanco doblado sobre una mesa de trabajo, con anteojos de seguridad al lado",
+   "nombre": "Guardapolvos de talleristas",
+   "detalle": "Algodón blanco",
+   "estampa": "logo-nombre",
+   "por_que": "El equipo que va a casas, salones y colegios transmite la confianza de una profe de química con una prenda prolija.",
+   "tecnica": "bordado",
+   "cantidad_paso": 1,
+   "cantidad_minima": 2,
+   "cantidad_tipica": 4,
+   "id": "p3"
+  },
+  {
+   "color": "marca",
+   "escena": "unos anteojos de seguridad transparentes infantiles apoyados sobre una mesa clara, junto a una probeta de plástico",
+   "nombre": "Anteojos de seguridad",
+   "detalle": "Plástico transparente",
+   "estampa": "logo",
+   "por_que": "Refuerzan que todo es seguro de verdad y los chicos los usan como parte del juego en volcanes y cohetes de agua.",
+   "tecnica": "tampografía",
+   "cantidad_paso": 10,
+   "cantidad_minima": 20,
+   "cantidad_tipica": 40,
+   "id": "p4"
+  },
+  {
+   "color": "claro",
+   "escena": "una bolsa de papel kraft con manijas, parada de frente sobre un mostrador de madera, con un frasco de slime asomando",
+   "nombre": "Bolsas de papel",
+   "detalle": "Papel kraft con manijas",
+   "estampa": "logo-nombre",
+   "por_que": "Los chicos se llevan lo que hicieron, y la bolsa sirve para que lo carguen y los padres vean la marca.",
+   "tecnica": "impresión flexográfica",
+   "cantidad_paso": 50,
+   "cantidad_minima": 50,
+   "cantidad_tipica": 100,
+   "id": "p5"
+  },
+  {
+   "color": "marca",
+   "escena": "un frasco transparente con slime de color adentro, parado sobre una mesa clara, con la etiqueta de la marca al frente",
+   "nombre": "Frascos para llevar",
+   "detalle": "Frasco de plástico con tapa a rosca",
+   "estampa": "logo",
+   "por_que": "Es donde los chicos guardan el slime que hicieron y se llevan a casa.",
+   "tecnica": "etiqueta adhesiva",
+   "cantidad_paso": 50,
+   "cantidad_minima": 50,
+   "cantidad_tipica": 150,
+   "id": "p6"
+  },
+  {
+   "color": "marca",
+   "escena": "una plancha de stickers troquelados sobre una mesa clara, con un par ya despegados y pegados en un cuaderno",
+   "nombre": "Stickers",
+   "detalle": "Vinilo adhesivo troquelado",
+   "estampa": "logo-frase",
+   "por_que": "Se reparten en las ferias y en cada cumple, y los chicos los pegan donde quieran para que la marca circule.",
+   "tecnica": "impreso y troquelado",
+   "cantidad_paso": 100,
+   "cantidad_minima": 100,
+   "cantidad_tipica": 300,
+   "id": "p7"
+  },
+  {
+   "color": "claro",
+   "escena": "un diploma de cartulina apoyado en un atril de madera, con una cinta y un lápiz al lado",
+   "nombre": "Diplomas de científico",
+   "detalle": "Cartulina ilustración",
+   "estampa": "logo-frase",
+   "por_que": "Cada chico recibe uno al terminar el experimento, y los padres lo guardan y lo muestran.",
+   "tecnica": "impreso offset",
+   "cantidad_paso": 50,
+   "cantidad_minima": 50,
+   "cantidad_tipica": 100,
+   "id": "p8"
+  },
+  {
+   "color": "claro",
+   "escena": "una pila de tarjetas personales sobre un mostrador de madera, con una tarjeta apoyada de pie contra la pila",
+   "nombre": "Tarjetas personales",
+   "detalle": "Cartulina mate",
+   "estampa": "logo-nombre",
+   "por_que": "Se las dejan a los padres y a las direcciones de colegios para que contraten cumples y talleres.",
+   "tecnica": "impreso offset",
+   "cantidad_paso": 100,
+   "cantidad_minima": 100,
+   "cantidad_tipica": 200,
+   "id": "p9"
+  },
+  {
+   "color": "marca",
+   "escena": "un imán rectangular con la marca pegado en una heladera blanca, sujetando un dibujo de un niño",
+   "nombre": "Imanes de heladera",
+   "detalle": "Imán flexible con laminado",
+   "estampa": "logo-frase",
+   "por_que": "Los padres lo tienen a la vista en la heladera cuando piensan en el próximo cumple.",
+   "tecnica": "impreso",
+   "cantidad_paso": 50,
+   "cantidad_minima": 50,
+   "cantidad_tipica": 100,
+   "id": "p10"
+  },
+  {
+   "color": "claro",
+   "escena": "un pizarrón blanco con marco de madera clara, sobre un caballete de patas, parado de frente en un salón luminoso con una mesa de experimentos al lado",
+   "nombre": "Pizarrones para exposición",
+   "detalle": "Pizarra blanca con caballete",
+   "estampa": "logo-frase",
+   "por_que": "Sirve para explicar cada experimento en las ferias para niños y los colegios, con el eslogan «Una pizca de ciencia» a la vista de los chicos y los padres.",
+   "tecnica": "impreso en vinilo adhesivo",
+   "cantidad_paso": 1,
+   "cantidad_minima": 1,
+   "cantidad_tipica": 2,
+   "id": "p11"
+  }
+ ],
+ "fotos": {
+  "p3": "/ejemplo-pizca/producto-2.jpg",
+  "p4": "/ejemplo-pizca/producto-3.jpg",
+  "p5": "/ejemplo-pizca/producto-4.jpg",
+  "p2": "/ejemplo-pizca/producto-1.jpg",
+  "p1": "/ejemplo-pizca/producto-0.jpg",
+  "p6": "/ejemplo-pizca/producto-5.jpg",
+  "p9": "/ejemplo-pizca/producto-8.jpg",
+  "p7": "/ejemplo-pizca/producto-6.jpg",
+  "p10": "/ejemplo-pizca/producto-9.jpg",
+  "p8": "/ejemplo-pizca/producto-7.jpg",
+  "p11": "/ejemplo-pizca/producto-10.jpg"
+ },
+ "feed": [
+  {
+   "pieza": "p6",
+   "clave": "pantalla-1",
+   "url": "/ejemplo-pizca/feed-p6-pantalla-1.jpg"
+  },
+  {
+   "pieza": "p6",
+   "clave": "pantalla-2",
+   "url": "/ejemplo-pizca/feed-p6-pantalla-2.jpg"
+  },
+  {
+   "pieza": "p2",
+   "clave": "pantalla-1",
+   "url": "/ejemplo-pizca/feed-p2-pantalla-1.jpg"
+  },
+  {
+   "pieza": "p2",
+   "clave": "pantalla-2",
+   "url": "/ejemplo-pizca/feed-p2-pantalla-2.jpg"
+  },
+  {
+   "pieza": "p1",
+   "clave": "portada",
+   "url": "/ejemplo-pizca/feed-p1-portada.jpg"
+  },
+  {
+   "pieza": "p5",
+   "clave": "portada",
+   "url": "/ejemplo-pizca/feed-p5-portada.jpg"
+  },
+  {
+   "pieza": "p3",
+   "clave": "portada",
+   "url": "/ejemplo-pizca/feed-p3-portada.jpg"
+  },
+  {
+   "pieza": "p4",
+   "clave": "escena-1",
+   "url": "/ejemplo-pizca/feed-p4-escena-1.jpg"
+  },
+  {
+   "pieza": "p4",
+   "clave": "escena-2",
+   "url": "/ejemplo-pizca/feed-p4-escena-2.jpg"
+  },
+  {
+   "pieza": "p4",
+   "clave": "escena-4",
+   "url": "/ejemplo-pizca/feed-p4-escena-4.jpg"
+  },
+  {
+   "pieza": "p4",
+   "clave": "escena-5",
+   "url": "/ejemplo-pizca/feed-p4-escena-5.jpg"
+  },
+  {
+   "pieza": "p4",
+   "clave": "escena-3",
+   "url": "/ejemplo-pizca/feed-p4-escena-3.jpg"
+  }
+ ],
+ "web": {
+  "titulo": "Una pizca de ciencia, un montón de ganas.",
+  "texto": "Cumpleaños donde los chicos mezclan, prueban y experimentan con sus propias manos. Y se llevan lo que hicieron. Pizca, antes Globolandia.",
+  "fotos": [
+   "/ejemplo-pizca/web-0.jpg",
+   "/ejemplo-pizca/web-1.jpg",
+   "/ejemplo-pizca/web-2.jpg"
+  ]
+ }
+}

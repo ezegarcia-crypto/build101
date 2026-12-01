@@ -10,6 +10,8 @@ import { Entrada } from "../_piezas/entrada";
 import { Clave, EnConstruccion } from "../_piezas/piezas";
 import { GRUPOS, type Seccion } from "../secciones";
 
+import { PiezaReal } from "./pieza-real";
+
 export const metadata: Metadata = {
   title: "Lo que viene (prueba) · BrandIA",
   robots: { index: false, follow: false },
@@ -100,7 +102,9 @@ function TarjetaSeccion({ s, grande, ancha }: { s: Seccion; grande: boolean; anc
           ancha && "sm:aspect-[16/7]",
         )}
       >
-        <Miniatura ruta={s.ruta} />
+        <PiezaReal ruta={s.ruta}>
+          <Miniatura ruta={s.ruta} />
+        </PiezaReal>
       </div>
       <div className={cn("flex flex-col gap-2", !grande && "flex-1", ancha && "sm:order-1")}>
         <span className={cn("label", lista && "text-primary-foreground/60")}>{lista ? "Ya funciona" : "En construcción"}</span>

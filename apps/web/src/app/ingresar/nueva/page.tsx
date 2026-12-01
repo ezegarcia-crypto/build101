@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { MoodboardDeLaPestana } from "@/app/crear/comparar/moodboard";
+import { Moodboard } from "@/app/crear/comparar/moodboard";
 import { Entrada } from "@/app/crear/proximamente/_piezas/entrada";
 import { Clave } from "@/app/crear/proximamente/_piezas/piezas";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 // PRUEBA ESTÉTICA (rama prueba-estetica): el mismo ingreso, con el moodboard de la portada detrás de la tarjeta
-// para entrar (con la marca de esta pestaña si hay una). El formulario es el mismo de /ingresar.
+// para entrar. Siempre neutro, con los tonos de la portada: el ingreso es de BrandIA, no de una marca. El formulario es el mismo de /ingresar.
 export default function IngresarNueva() {
   return (
     <main className="mx-auto w-full max-w-[1080px] overflow-x-clip px-4 py-12 sm:py-16 lg:py-20">
@@ -46,10 +46,10 @@ export default function IngresarNueva() {
         <div className="relative">
           {/* El moodboard detrás de la tarjeta: asoma por los bordes */}
           <div aria-hidden className="pointer-events-none absolute -inset-x-24 -inset-y-16 hidden items-center justify-center lg:flex">
-            <MoodboardDeLaPestana />
+            <Moodboard marca={null} logo={null} />
           </div>
           <div aria-hidden className="pointer-events-none mx-auto -mb-24 w-[85%] lg:hidden">
-            <MoodboardDeLaPestana />
+            <Moodboard marca={null} logo={null} />
           </div>
           <section
             data-entra

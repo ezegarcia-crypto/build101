@@ -90,8 +90,8 @@ export function Comparar() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        «Usar marca de ejemplo» guarda en esta pestaña una marca inventada (Miga de Noche) con productos de BranderIA
-        dibujados acá: no los generó la IA. Reemplaza la marca que haya.
+        «Usar marca de ejemplo» guarda en esta pestaña Pizca, una marca de prueba del equipo, con lo que la IA le generó
+        en esa prueba (marca, productos de BranderIA, feed y web). Reemplaza la marca que haya.
       </p>
 
       <div className="grid gap-4 lg:grid-cols-2">
