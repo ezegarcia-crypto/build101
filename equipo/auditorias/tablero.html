@@ -1,0 +1,642 @@
+<title>Tablero de auditorías BrandIA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: cabecera grafito, fila de resumen, mapa de 11 líneas con anillos, calendario tipo Gantt de 4 semanas,
+   barras de actividad e historial. El detalle de cada línea abre en un panel lateral. Paleta Taller de BrandIA. */
+:root{
+  --bg:#EDECE8; --surface:#FFFFFF; --sunk:#E2E0DA; --ink:#1E1E1C; --muted:#5C5A54; --line:rgba(30,30,28,.13);
+  --head:#1E1E1C; --head-ink:#EDECE8; --head-muted:#B9B6AE;
+  --accent:#FF5C1A; --accent-text:#B23B0A; --beta:rgba(255,92,26,.12);
+  --ok:#2F7A4B; --ok-bg:rgba(47,122,75,.12); --warn:#9A6500; --warn-bg:rgba(201,138,0,.16);
+  --bad:#B4213A; --bad-bg:rgba(180,33,58,.11); --pend:#C9C6BE;
+  --display:'Fraunces','Iowan Old Style',Georgia,serif; --text:'Instrument Sans',Helvetica,Arial,sans-serif;
+  --r-sm:4px; --r-md:14px; --r-pill:999px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1A1A18; --surface:#262624; --sunk:#30302D; --ink:#EDECE8; --muted:#A9A69E; --line:rgba(237,236,232,.14);
+  --head:#111110; --head-ink:#EDECE8; --head-muted:#A9A69E;
+  --accent:#FF5C1A; --accent-text:#FF8A5B; --beta:rgba(255,92,26,.16);
+  --ok:#5CC48A; --ok-bg:rgba(92,196,138,.14); --warn:#E3B341; --warn-bg:rgba(227,179,65,.16);
+  --bad:#FF6B81; --bad-bg:rgba(255,107,129,.14); --pend:#4A4944; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1A1A18; --surface:#262624; --sunk:#30302D; --ink:#EDECE8; --muted:#A9A69E; --line:rgba(237,236,232,.14);
+  --head:#111110; --head-ink:#EDECE8; --head-muted:#A9A69E;
+  --accent:#FF5C1A; --accent-text:#FF8A5B; --beta:rgba(255,92,26,.16);
+  --ok:#5CC48A; --ok-bg:rgba(92,196,138,.14); --warn:#E3B341; --warn-bg:rgba(227,179,65,.16);
+  --bad:#FF6B81; --bad-bg:rgba(255,107,129,.14); --pend:#4A4944; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--text);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{text-wrap:balance;margin:0}
+h2{font-family:var(--display);font-weight:600;font-size:1.45rem;letter-spacing:-.01em}
+.eyebrow{font-size:.7rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Cabecera */
+.top{background:var(--head);color:var(--head-ink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{padding-block:28px 26px;display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end;justify-content:space-between}
+.marca{display:flex;align-items:center;gap:14px}
+.b{width:46px;height:46px;border-radius:var(--r-md);background:var(--accent);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.7rem;color:#1E1E1C;flex:none}
+.top h1{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,1.2rem + 1.6vw,2.3rem);letter-spacing:-.015em}
+.top p{margin:4px 0 0;color:var(--head-muted);max-width:60ch}
+.conexion{font-size:.82rem;color:var(--head-muted);display:flex;align-items:center;gap:8px}
+.conexion i{width:8px;height:8px;border-radius:50%;background:var(--head-muted)}
+.conexion.ok i{background:#5CC48A}.conexion.mal i{background:#FF6B81}
+
+main .wrap{display:grid;gap:40px;padding-block:28px 64px}
+section{display:grid;gap:16px;min-width:0}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px}
+.sec-head p{margin:0;color:var(--muted);font-size:.88rem;max-width:62ch}
+
+/* Resumen */
+.resumen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px;display:grid;gap:2px}
+.stat b{font-size:2.1rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.84rem;color:var(--muted)}
+.stat.bad b{color:var(--bad)}.stat.warn b{color:var(--warn)}.stat.acc b{color:var(--accent-text)}
+@media (max-width:820px){.resumen{grid-template-columns:repeat(2,minmax(0,1fr))}.resumen .stat:last-child{grid-column:1/-1}}
+
+/* Aviso */
+.aviso{border-radius:var(--r-md);padding:12px 16px;background:var(--warn-bg);color:var(--ink);font-size:.9rem}
+.aviso[data-tipo="bad"]{background:var(--bad-bg)}
+
+/* Mapa de control */
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted)}
+.leyenda span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.d-verde{background:var(--ok)}.d-amarillo{background:var(--warn)}.d-rojo{background:var(--bad)}.d-pend{background:var(--pend)}
+.mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;text-align:left;position:relative;transition:transform .15s ease,border-color .15s}
+.tile:hover{border-color:var(--ink);transform:translateY(-1px)}
+.tile .anillo{grid-row:1/4;align-self:start}
+.tile h3{font-size:1.02rem;font-weight:600}
+.tile .freq{font-size:.8rem;color:var(--muted)}
+.tile .pie{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:.8rem}
+.tile .vence{margin-left:auto;color:var(--muted)}
+.tile[data-sit="vencida"]{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.tile[data-sit="vencida"] .vence{color:var(--bad);font-weight:600}
+.tile[data-sit="pronto"] .vence{color:var(--warn);font-weight:600}
+.tile[data-sit="sin-fecha"]{opacity:.72}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:var(--r-pill);font-size:.75rem;font-weight:600;background:var(--sunk);color:var(--ink);white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.acc{background:var(--beta);color:var(--accent-text)}
+.anillo text{font-family:var(--text);font-weight:700;fill:var(--ink);font-variant-numeric:tabular-nums}
+.anillo .sub{font-weight:500;fill:var(--muted)}
+
+/* Calendario */
+.cal-scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md)}
+.cal{display:grid;min-width:880px;font-size:.78rem}
+.cal .c{height:34px;display:grid;place-items:center;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cal .nom{justify-content:start;display:flex;align-items:center;padding:0 12px;border-left:0;font-weight:600;white-space:nowrap;position:sticky;left:0;background:var(--surface);z-index:1;font-size:.82rem}
+.cal .h{height:46px;color:var(--muted);line-height:1.1;text-align:center}
+.cal .h b{display:block;color:var(--ink);font-size:.86rem}
+.cal .beta{background:var(--beta)}
+.cal .hoy{box-shadow:inset 2px 0 0 var(--accent),inset -2px 0 0 var(--accent)}
+.cal .finde{background:color-mix(in srgb,var(--sunk) 55%,transparent)}
+.cal .beta.finde{background:var(--beta)}
+.tick{width:14px;height:14px;border-radius:50%;background:var(--ink)}
+.tick.vencida{background:var(--bad);box-shadow:0 0 0 3px var(--bad-bg)}
+.tick.primera{background:transparent;border:2px solid var(--ink)}
+.cal .ultima .nom,.cal .ultima .c{border-bottom:0}
+
+/* Actividad */
+.act{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px}
+.fila-act{display:grid;grid-template-columns:minmax(130px,190px) minmax(0,1fr) auto;gap:14px;align-items:center;font-size:.86rem}
+.barra{height:14px;border-radius:var(--r-sm);background:var(--sunk);position:relative;overflow:hidden}
+.barra i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:var(--r-sm)}
+.barra i.sube{background:var(--accent)}
+.fila-act .cambio{font-size:.78rem;color:var(--muted);white-space:nowrap;min-width:150px;text-align:right}
+.fila-act .cambio b{color:var(--accent-text)}
+.fuente{font-size:.78rem;color:var(--muted);margin:6px 0 0}
+@media (max-width:640px){.fila-act{grid-template-columns:1fr auto}.fila-act .barra{grid-column:1/-1;grid-row:2}.fila-act .cambio{min-width:0}}
+
+/* Historial */
+.tabla-scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.86rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.vacio{padding:28px 18px;color:var(--muted);text-align:center}
+.conteo{display:inline-flex;gap:10px}
+.conteo span{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+
+/* Detalle */
+.velo{position:fixed;inset:0;background:rgba(17,17,16,.45);z-index:20}
+.detalle{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--bg);z-index:21;display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.25)}
+.det-head{background:var(--head);color:var(--head-ink);padding:calc(18px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 18px 20px;display:grid;gap:6px}
+.det-head .fila{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.det-head h2{color:var(--head-ink)}
+.det-head p{margin:0;color:var(--head-muted);font-size:.86rem}
+.cerrar{background:transparent;border:1px solid rgba(237,236,232,.3);color:var(--head-ink);border-radius:var(--r-pill);padding:4px 12px;flex:none}
+.det-cuerpo{overflow-y:auto;padding:18px max(20px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 20px;display:grid;gap:18px;align-content:start}
+.barra-estado{display:flex;height:10px;border-radius:var(--r-pill);overflow:hidden;background:var(--pend)}
+.barra-estado i{display:block;height:100%}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;display:grid;gap:10px}
+.item[data-e="rojo"]{border-color:var(--bad)}
+.item p{margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r-pill);overflow:hidden;width:max-content;max-width:100%}
+.seg button{background:transparent;border:0;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"][data-v="verde"]{background:var(--ok-bg);color:var(--ok)}
+.seg button[aria-pressed="true"][data-v="amarillo"]{background:var(--warn-bg);color:var(--warn)}
+.seg button[aria-pressed="true"][data-v="rojo"]{background:var(--bad-bg);color:var(--bad)}
+.seg button:disabled{cursor:default}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:520px){.campos{grid-template-columns:1fr}}
+input[type=text],textarea{width:100%;font:inherit;font-size:.86rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 9px}
+textarea{resize:vertical;min-height:38px}
+input:disabled,textarea:disabled{opacity:.7}
+.caja{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;display:grid;gap:12px}
+.acciones{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border-radius:var(--r-pill);padding:8px 16px;font-weight:600;font-size:.88rem;border:1px solid var(--ink);background:transparent}
+.btn.primario{background:var(--ink);color:var(--bg)}
+.btn.naranja{background:var(--accent);border-color:var(--accent);color:#1E1E1C}
+.btn:disabled{opacity:.45;cursor:default}
+.nota{font-size:.82rem;color:var(--muted);margin:0}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.84rem}
+.meta dt{color:var(--muted)}.meta dd{margin:0}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="marca">
+      <div class="b" aria-hidden="true">B</div>
+      <div>
+        <h1>Tablero de auditorías</h1>
+        <p>Las 11 líneas que controla BrandIA, cuándo toca cada una y qué falta revisar. Lo que marca un socio lo ven los otros dos.</p>
+      </div>
+    </div>
+    <div class="conexion" id="conexion"><i></i><span>Conectando con la base compartida…</span></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="aviso" id="aviso" hidden></div>
+
+    <section aria-labelledby="t-resumen">
+      <h2 id="t-resumen" class="eyebrow" style="font-family:var(--text);font-size:.7rem">Hoy</h2>
+      <div class="resumen" id="resumen"></div>
+    </section>
+
+    <section aria-labelledby="t-mapa">
+      <div class="sec-head">
+        <h2 id="t-mapa">Mapa de control</h2>
+        <div class="leyenda">
+          <span><i class="dot d-verde"></i>Bien</span><span><i class="dot d-amarillo"></i>Hay que mirarlo</span>
+          <span><i class="dot d-rojo"></i>Está mal</span><span><i class="dot d-pend"></i>Sin revisar</span>
+        </div>
+      </div>
+      <div class="mapa" id="mapa"></div>
+    </section>
+
+    <section aria-labelledby="t-cal">
+      <div class="sec-head">
+        <h2 id="t-cal">Próximas 4 semanas</h2>
+        <p>Cada punto es una auditoría que toca ese día. En naranja, la beta paga del 14 al 18/12. Rojo: atrasada.</p>
+      </div>
+      <div class="cal-scroll"><div class="cal" id="cal"></div></div>
+    </section>
+
+    <section aria-labelledby="t-act">
+      <div class="sec-head">
+        <h2 id="t-act">Dónde se trabajó y cómo cambió la frecuencia</h2>
+        <p>Lo que más se movió en el último mes se audita más seguido. En naranja, las líneas que subieron de frecuencia.</p>
+      </div>
+      <div class="act" id="act"></div>
+    </section>
+
+    <section aria-labelledby="t-hist">
+      <div class="sec-head">
+        <h2 id="t-hist">Historial</h2>
+        <p>Cada auditoría cerrada, con su resultado y quién la revisó.</p>
+      </div>
+      <div class="tabla-scroll" id="hist"></div>
+    </section>
+  </div>
+</main>
+
+<div class="velo" id="velo" hidden></div>
+<aside class="detalle" id="detalle" hidden aria-modal="true" role="dialog" aria-labelledby="det-titulo"></aside>
+
+<script>
+const BETA_INI = fecha('2026-12-14'), BETA_FIN = fecha('2026-12-18');
+const L = (id,n,resp,freq,antes,dias,extra,act,items)=>Object.assign({id,n,resp,freq,antes,dias,act,items},extra);
+const LINEAS = [
+ L('cobros','Cobros','Eze','Semanal · diaria en la beta','Semanal',7,{diasBeta:1,primera:'2026-12-07',area:'Cobros y Mercado Pago'},15,[
+  'Cada pago aprobado en Mercado Pago aparece en /admin/cobros con el mismo monto y la misma cuenta',
+  'No hay cobros dobles a la misma persona en el mismo período',
+  'No hay cuentas activas sin pago, ni pagadas que quedaron inactivas',
+  'Pagos pendientes o rechazados: la persona vio el aviso correcto y no quedó con acceso de más',
+  'El aviso de Mercado Pago (webhook) llega: último aviso recibido y fecha',
+  'En la web oficial no está prendido el modo prueba (MERCADOPAGO_PRUEBA), salvo que esté decidido',
+  'Devoluciones del período: cuántas, por qué y si siguieron la regla',
+  'Los 18 casos de pruebas-cobro.md se volvieron a pasar si cambió algo del cobro']),
+ L('comercial','Comercial','Juan Pedro','Semanal hasta el 18/12','Mensual',7,{diasDespues:30,primera:'2026-12-07',area:'Planes, beta y portada'},12,[
+  'Precios y planes iguales en la portada, en /crear y en el cobro',
+  'Todo lo que promete la portada existe; lo que no, dice "en construcción" o "próximamente"',
+  'El recorrido de la portada al pago se entiende sin ayuda, en compu y celular',
+  'Los textos de la beta (invitación, WhatsApp) coinciden con lo que la persona encuentra al entrar',
+  'Planilla de la beta al día: invitados, quiénes entraron, quiénes pagaron',
+  'Números del período: marcas creadas, pagos, bajas y por qué']),
+ L('legal','Legal','Rodrigo','Quincenal hasta publicar términos','Mensual',14,{primera:'2026-12-07',area:'Términos, privacidad, reembolso'},4,[
+  'Términos y condiciones y política de privacidad visibles antes de pagar, con fecha',
+  'La privacidad dice qué datos guardamos (chat, audios, marca, mail), para qué, cuánto tiempo y cómo borrarlos',
+  'Base de datos personales inscripta en la URCDP (Ley 18.331), o anotado por qué todavía no',
+  'Los proveedores de IA que reciben audios y textos (Vercel, ElevenLabs) están en la política de privacidad',
+  'Los términos dicen de quién es lo que genera la IA (logo, nombre, textos)',
+  'Tipografías e imágenes del motor con licencia libre para uso comercial',
+  'Estado del registro de BrandIA y BranderIA en la DNPI',
+  'La regla de devoluciones está decidida y escrita en los términos',
+  'Los mensajes a anotados (WhatsApp, mail) permiten darse de baja']),
+ L('funcionamiento','Funcionamiento','Rodrigo','Semanal','Semanal',7,{primera:'2026-12-07',area:'Motor de marca e ingreso'},29,[
+  'Con una marca inventada en el momento anda todo: entrevista escrita y con audio, ficha, nombre, paleta, tipografías, logo, brandbook',
+  'El feed (posteos, carrusel, historias y reel) sale con la marca aplicada',
+  'La web del cliente se genera y acepta cambios por chat',
+  'Todo lo anterior también en el celular',
+  'El ingreso con código por mail (/ingresar) anda',
+  'Cada página de paginas.md abre y lleva a donde dice',
+  'Cuánto tarda una marca completa, comparado con la vez anterior']),
+ L('costos','Costos de la IA','Eze','Semanal','Semanal',7,{primera:'2026-12-07',area:'Gateway y medición'},1,[
+  'Saldo del AI Gateway y para cuántos días alcanza al ritmo actual',
+  'Costo promedio de una marca completa contra el precio que cobramos',
+  'Gastos raros: picos de un día, un navegador que gasta mucho, modelos que no deberían usarse',
+  'El corte de USD 30 por día y la prueba gratis por navegador siguen andando',
+  'Toda ruta nueva con IA está medida con medir() y etiquetar()']),
+ L('calidad','Calidad de la IA','Rodrigo','Semanal mientras cambia el motor','Quincenal',7,{primera:'2026-12-07',area:'Motor de marca (estilos y fuentes)'},24,[
+  'Muestra de 10 generaciones de /pruebas del período, de marcas distintas',
+  'Datos inventados (precios, direcciones, premios) que la IA no debería inventar',
+  'Faltas de ortografía, otro idioma o textos que no respetan la voz de la marca',
+  'Logos rotos, ilegibles o parecidos a marcas conocidas',
+  'Contenido inapropiado u ofensivo',
+  'Lo encontrado quedó como issue en GitHub']),
+ L('seguridad','Seguridad y accesos','Eze','Quincenal hasta la beta paga','Mensual',14,{diasDespues:30,primera:'2026-12-07',area:'Admin, 2FA y Supabase'},5,[
+  'Ninguna clave, contraseña ni token en git',
+  'Quién tiene acceso a GitHub, Vercel, Supabase, Mercado Pago y el dominio; sacar a quien no corresponde',
+  'El admin pide 2FA y la contraseña de /costos y /pruebas no anda dando vueltas',
+  'npm audit sin fallas altas ni críticas',
+  'Las tablas de Supabase con datos de clientes no se leen desde afuera',
+  'Hay copias de respaldo de la base y se probó recuperar una']),
+ L('contable','Contable e impositivo','Eze','Mensual desde el primer cobro','Mensual',30,{primera:'2026-12-21',area:'Facturas y DGI'},0,[
+  'Cada cobro tiene su factura electrónica (CFE)',
+  'Total cobrado en Mercado Pago = total facturado = total del panel',
+  'Comisiones de Mercado Pago y costos de proveedores registrados',
+  'Vencimientos de DGI y BPS del mes al día']),
+ L('proveedores','Proveedores y vencimientos','Eze','Mensual','Mensual',30,{primera:'2026-12-07',area:'Dominio y servicios'},0,[
+  'Dominio brandiamos.com: vencimiento y renovación automática',
+  'Vercel, Supabase, ElevenLabs y Mercado Pago: plan, límite de uso y tarjeta vigente',
+  'Algún proveedor cambió precios o condiciones']),
+ L('atencion','Atención al cliente','Juan Pedro','Diaria en la beta, después semanal','Semanal',7,{diasBeta:1,primera:'2026-12-14',area:'Consultas de clientes'},0,[
+  'Consultas recibidas y cuántas quedaron sin respuesta más de 24 h',
+  'Reclamos repetidos (señal de un problema de producto o comercial)',
+  'Devoluciones pedidas y cómo se resolvieron']),
+ L('branderia','BranderIA','Por definir','Cuando haya pedidos reales','Mensual',null,{area:'Pedidos por WhatsApp'},7,[
+  'Pedidos del período: entregados a tiempo, atrasados, con reclamo',
+  'Las fotos que genera la IA coinciden con lo que se entrega',
+  'Proveedores: precios y tiempos al día'])
+];
+const ETQ = {verde:'Bien', amarillo:'Mirar', rojo:'Mal'};
+
+let db = null, user = null, puedeEscribir = true, conectado = false;
+const estado = {};            // id de línea -> documento
+let historial = [];
+let abierta = null;
+const pendiente = {}, enVuelo = {};
+
+function fecha(s){ const [a,m,d] = s.split('-').map(Number); return new Date(a, m-1, d); }
+function hoy(){ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function sumar(d,n){ const r = new Date(d); r.setDate(r.getDate()+n); return r; }
+function dia(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function difDias(a,b){ return Math.round((dia(a)-dia(b))/864e5); }
+const fmt = new Intl.DateTimeFormat('es-UY',{day:'numeric',month:'numeric'});
+const fmtLargo = new Intl.DateTimeFormat('es-UY',{weekday:'short',day:'numeric',month:'numeric'});
+const DIAS = ['do','lu','ma','mi','ju','vi','sá'];
+
+function h(tag, attrs, ...hijos){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of hijos.flat()){ if (c == null || c === false) continue; el.append(c.nodeType ? c : String(c)); }
+  return el;
+}
+function svg(tag, attrs, ...hijos){
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k,v] of Object.entries(attrs||{})) el.setAttribute(k, v);
+  for (const c of hijos) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+
+/* ---------- Cálculos ---------- */
+function doc(id){ return estado[id] || {}; }
+function contar(l){
+  const it = doc(l.id).items || {}; const c = {verde:0,amarillo:0,rojo:0,pend:0};
+  l.items.forEach((_,i)=>{ const e = it[i] && it[i].estado; if (c[e] != null) c[e]++; else c.pend++; });
+  return c;
+}
+function frecuencia(l, desde){
+  if (l.diasBeta && desde >= BETA_INI && desde <= BETA_FIN) return l.diasBeta;
+  if (l.diasDespues && desde > BETA_FIN) return l.diasDespues;
+  return l.dias;
+}
+function siguienteDesde(l, desde){
+  let n = sumar(desde, frecuencia(l, desde));
+  if (l.diasBeta && desde < BETA_INI && n > BETA_INI) n = new Date(BETA_INI);
+  return n;
+}
+function proxima(l){
+  if (l.dias == null) return null;
+  const d = doc(l.id);
+  if (!d.ultimaAuditoria) return fecha(l.primera);
+  return siguienteDesde(l, dia(new Date(d.ultimaAuditoria)));
+}
+function situacion(l){
+  const p = proxima(l); if (!p) return 'sin-fecha';
+  const dd = difDias(p, hoy());
+  if (dd < 0) return 'vencida';
+  if (dd <= 2) return 'pronto';
+  return 'al-dia';
+}
+function etapa(l){
+  const d = doc(l.id), r = d.revision && d.revision.estado;
+  if (r === 'aprobada') return {t:'Revisión aprobada', c:'ok'};
+  if (r === 'observada') return {t:'Con observaciones', c:'bad'};
+  if (r === 'pendiente') return {t:'Esperando revisión', c:'warn'};
+  const c = contar(l);
+  if (c.pend < l.items.length) return {t:'Auditoría en curso', c:'acc'};
+  return {t: d.ultimaAuditoria ? 'Lista para nueva ronda' : 'Sin auditar todavía', c:''};
+}
+
+/* ---------- Dibujo ---------- */
+function anillo(c, total, size){
+  const r = size/2 - 6, C = 2*Math.PI*r; let off = 0;
+  const g = svg('svg',{width:size,height:size,viewBox:`0 0 ${size} ${size}`,class:'anillo',role:'img','aria-label':`${c.verde} bien, ${c.amarillo} a mirar, ${c.rojo} mal, ${c.pend} sin revisar`});
+  g.append(svg('circle',{cx:size/2,cy:size/2,r,fill:'none',stroke:'var(--pend)','stroke-width':8}));
+  for (const [k,col] of [['verde','var(--ok)'],['amarillo','var(--warn)'],['rojo','var(--bad)']]){
+    if (!c[k]) continue; const len = C*c[k]/total;
+    g.append(svg('circle',{cx:size/2,cy:size/2,r,fill:'none',stroke:col,'stroke-width':8,'stroke-dasharray':`${len} ${C-len}`,'stroke-dashoffset':-off,transform:`rotate(-90 ${size/2} ${size/2})`}));
+    off += len;
+  }
+  const hechos = total - c.pend;
+  g.append(svg('text',{x:size/2,y:size/2+1,'text-anchor':'middle','font-size':size*.26},hechos));
+  g.append(svg('text',{x:size/2,y:size/2+size*.2,'text-anchor':'middle','font-size':size*.15,class:'sub'},`de ${total}`));
+  return g;
+}
+
+function pintarResumen(){
+  let venc=0, pronto=0, rojos=0, revisar=0;
+  for (const l of LINEAS){
+    const s = situacion(l); if (s==='vencida') venc++; if (s==='pronto') pronto++;
+    rojos += contar(l).rojo;
+    if ((doc(l.id).revision||{}).estado === 'pendiente') revisar++;
+  }
+  const faltan = difDias(BETA_INI, hoy());
+  const beta = faltan > 0 ? [faltan, faltan===1?'día para la beta paga':'días para la beta paga'] : (hoy() <= BETA_FIN ? ['Beta','en curso: cobros y atención, todos los días'] : ['✓','la beta paga ya pasó']);
+  const tiles = [
+    [venc,'auditorías atrasadas', venc?'bad':''],
+    [pronto,'tocan en los próximos 2 días', pronto?'warn':''],
+    [rojos,'puntos en rojo sin resolver', rojos?'bad':''],
+    [revisar,'esperando revisión de un socio', revisar?'warn':''],
+    [beta[0], beta[1], 'acc']
+  ];
+  document.getElementById('resumen').replaceChildren(...tiles.map(([n,t,c])=>h('div',{class:'stat '+c},h('b',{},n),h('span',{},t))));
+}
+
+function pintarMapa(){
+  const orden = {vencida:0, pronto:1, 'al-dia':2, 'sin-fecha':3};
+  const lista = [...LINEAS].sort((a,b)=> orden[situacion(a)]-orden[situacion(b)] || (proxima(a)||0)-(proxima(b)||0));
+  document.getElementById('mapa').replaceChildren(...lista.map(l=>{
+    const c = contar(l), s = situacion(l), p = proxima(l), e = etapa(l);
+    let vence = 'Sin fecha todavía';
+    if (p){ const dd = difDias(p, hoy());
+      vence = dd < 0 ? `Atrasada ${-dd} ${-dd===1?'día':'días'}` : dd === 0 ? 'Toca hoy' : dd === 1 ? 'Toca mañana' : `Toca el ${fmtLargo.format(p)}`; }
+    return h('button',{class:'tile','data-sit':s,onclick:()=>abrir(l.id),'aria-label':`${l.n}: ${e.t}. ${vence}`},
+      anillo(c, l.items.length, 64),
+      h('h3',{},l.n),
+      h('div',{class:'freq'},l.freq),
+      h('div',{class:'freq'},'Responsable: ', l.resp),
+      h('div',{class:'pie'},
+        h('span',{class:'pill '+e.c},e.t),
+        c.rojo ? h('span',{class:'pill bad'},`${c.rojo} en rojo`) : null,
+        h('span',{class:'vence'},vence)));
+  }));
+}
+
+function pintarCalendario(){
+  const ini = hoy(), N = 28, cal = document.getElementById('cal');
+  cal.style.gridTemplateColumns = `minmax(150px,190px) repeat(${N}, minmax(24px,1fr))`;
+  const celdas = [h('div',{class:'c nom h'},'')];
+  const dias = [...Array(N)].map((_,i)=>sumar(ini,i));
+  const clase = d => ['c', d>=BETA_INI && d<=BETA_FIN ? 'beta':'', [0,6].includes(d.getDay())?'finde':'', difDias(d,ini)===0?'hoy':''].join(' ');
+  dias.forEach(d=>celdas.push(h('div',{class:clase(d)+' h'}, DIAS[d.getDay()], h('b',{class:'num'},d.getDate()))));
+  LINEAS.forEach((l,ix)=>{
+    const marcas = new Map(); let p = proxima(l);
+    if (p){
+      const primeraVez = !doc(l.id).ultimaAuditoria;
+      if (p < ini){ marcas.set(0,'vencida'); p = siguienteDesde(l, ini); }
+      else marcas.set(difDias(p,ini), primeraVez ? 'primera' : '');
+      let guard = 0;
+      while (difDias(p,ini) < N && guard++ < 40){ const k = difDias(p,ini); if (!marcas.has(k)) marcas.set(k,''); p = siguienteDesde(l,p); }
+    }
+    const ultima = ix === LINEAS.length-1 ? ' ultima' : '';
+    const fila = [h('button',{class:'c nom',style:'border:0;border-bottom:1px solid var(--line);text-align:left',onclick:()=>abrir(l.id)},l.n)];
+    dias.forEach((d,i)=>{
+      const m = marcas.get(i);
+      fila.push(h('div',{class:clase(d)}, m!=null ? h('i',{class:'tick '+m,title:`${l.n} · ${fmtLargo.format(d)}${m==='vencida'?' · atrasada':m==='primera'?' · primera auditoría':''}`}) : null));
+    });
+    const g = h('div',{style:'display:contents',class:ultima}, ...fila);
+    celdas.push(g);
+  });
+  cal.replaceChildren(...celdas);
+}
+
+function pintarActividad(){
+  const max = Math.max(...LINEAS.map(l=>l.act));
+  const rango = {Mensual:30, Quincenal:14, Semanal:7};
+  const filas = [...LINEAS].sort((a,b)=>b.act-a.act).map(l=>{
+    const sube = l.dias != null && rango[l.antes] && (l.diasBeta || l.dias) < rango[l.antes];
+    return h('div',{class:'fila-act'},
+      h('span',{}, h('b',{},l.n), h('br'), h('span',{class:'nota'},l.area)),
+      h('div',{class:'barra',role:'img','aria-label':`${l.act} commits`}, h('i',{class:sube?'sube':'',style:`width:${max? Math.max(2,l.act/max*100):0}%`})),
+      h('span',{class:'cambio'}, h('span',{class:'num'},`${l.act} commits · `), l.antes, ' → ', sube ? h('b',{},l.freq) : l.freq));
+  });
+  document.getElementById('act').replaceChildren(...filas,
+    h('p',{class:'fuente'},'Fuente: commits del 2/11 al 2/12/2026 en todas las ramas de ezegarcia-crypto/build101, contados por palabras clave en el mensaje (aproximado). Un commit puede contar en más de una línea. Funcionamiento suma motor de marca e ingreso.'));
+}
+
+function pintarHistorial(){
+  const cont = document.getElementById('hist');
+  if (!historial.length){ cont.replaceChildren(h('div',{class:'vacio'}, conectado ? 'Todavía no se cerró ninguna auditoría. La primera ronda toca el lunes 7/12.' : 'El historial aparece cuando el tablero se conecta a la base compartida.')); return; }
+  const nombre = id => (LINEAS.find(l=>l.id===id)||{}).n || id;
+  const filas = historial.map(r=>{
+    const rev = r.revision || {};
+    const pill = rev.estado==='aprobada' ? h('span',{class:'pill ok'},'Aprobada') : rev.estado==='observada' ? h('span',{class:'pill bad'},'Con observaciones') : h('span',{class:'pill warn'},'Esperando revisión');
+    return h('tr',{},
+      h('td',{class:'num'}, r.fecha ? fmtLargo.format(new Date(r.fecha)) : '—'),
+      h('td',{}, h('button',{class:'btn',style:'border:0;padding:0;font-weight:600',onclick:()=>abrir(r.linea)}, nombre(r.linea))),
+      h('td',{}, h('span',{class:'conteo'},
+        h('span',{},h('i',{class:'dot d-verde'}),r.verde||0), h('span',{},h('i',{class:'dot d-amarillo'}),r.amarillo||0),
+        h('span',{},h('i',{class:'dot d-rojo'}),r.rojo||0), h('span',{},h('i',{class:'dot d-pend'}),r.pend||0))),
+      h('td',{}, persona(r.auditor)),
+      h('td',{}, pill, rev.por ? [' ', persona(rev.por)] : null));
+  });
+  cont.replaceChildren(h('table',{}, h('thead',{},h('tr',{},h('th',{},'Fecha'),h('th',{},'Línea'),h('th',{},'Resultado'),h('th',{},'Auditó'),h('th',{},'Revisión'))), h('tbody',{},...filas)));
+  nombres();
+}
+
+function persona(uid){ return uid ? h('span',{'data-uid':uid}, uid==='claude' ? 'Claude' : '…') : '—'; }
+async function nombres(){
+  const els = [...document.querySelectorAll('[data-uid]')].filter(e=>e.dataset.uid!=='claude');
+  if (!els.length || !user) { els.forEach(e=>e.textContent='Un socio'); return; }
+  const ps = await user.profiles([...new Set(els.map(e=>e.dataset.uid))]);
+  els.forEach(e=>{ const p = ps[e.dataset.uid]; e.textContent = (p && p.name) || 'Un socio'; });
+}
+
+/* ---------- Detalle de una línea ---------- */
+function abrir(id){ abierta = id; pintarDetalle(); document.getElementById('velo').hidden = false; document.getElementById('detalle').hidden = false; document.querySelector('#detalle .cerrar')?.focus(); }
+function cerrarDetalle(){ abierta = null; document.getElementById('velo').hidden = true; document.getElementById('detalle').hidden = true; }
+
+function pintarDetalle(){
+  if (!abierta) return;
+  const l = LINEAS.find(x=>x.id===abierta), d = doc(l.id), c = contar(l), e = etapa(l), p = proxima(l);
+  const items = d.items || {}, rev = d.revision || {};
+  const total = l.items.length, bloqueado = !puedeEscribir || !db;
+  const barra = h('div',{class:'barra-estado'}, ...['verde','amarillo','rojo'].map(k=> c[k] ? h('i',{style:`width:${c[k]/total*100}%;background:var(--${k==='verde'?'ok':k==='amarillo'?'warn':'bad'})`}) : null));
+
+  const lista = l.items.map((texto,i)=>{
+    const it = items[i] || {};
+    return h('div',{class:'item','data-e':it.estado||''},
+      h('p',{},h('span',{class:'num',style:'color:var(--muted)'},`${i+1}. `),texto),
+      h('div',{class:'seg',role:'group','aria-label':'Estado'}, ...['verde','amarillo','rojo'].map(v=>
+        h('button',{'data-v':v,'aria-pressed':String(it.estado===v),disabled:bloqueado,onclick:()=>marcar(l.id,i,it.estado===v?null:v)}, h('i',{class:'dot d-'+v}), ETQ[v]))),
+      h('div',{class:'campos'},
+        h('input',{type:'text',id:`prueba-${l.id}-${i}`,placeholder:'Prueba: captura, número o link',value:it.prueba||'',disabled:bloqueado,oninput:ev=>escribir(l.id,i,'prueba',ev.target.value)}),
+        h('textarea',{id:`nota-${l.id}-${i}`,rows:1,placeholder:'Nota',disabled:bloqueado,oninput:ev=>escribir(l.id,i,'nota',ev.target.value)}, it.nota||'')));
+  });
+
+  const cerrada = rev.estado === 'pendiente' || rev.estado === 'aprobada' || rev.estado === 'observada';
+  const auditoria = h('div',{class:'caja'},
+    h('div',{class:'eyebrow'},'1 · Auditar'),
+    h('p',{class:'nota'}, cerrada ? 'La auditoría está cerrada. Para empezar otra, abrí una nueva ronda: los puntos vuelven a "sin revisar" y el resultado queda en el historial.' :
+      c.pend ? `Faltan ${c.pend} de ${total} puntos. Se puede cerrar igual: los que falten quedan como "sin revisar".` : 'Todos los puntos están marcados. Cerrala para que la revise otro socio.'),
+    h('div',{class:'acciones'},
+      cerrada ? h('button',{class:'btn',disabled:bloqueado,onclick:()=>nuevaRonda(l.id)},'Empezar nueva ronda')
+              : h('button',{class:'btn primario',disabled:bloqueado || c.pend===total,onclick:()=>cerrarAuditoria(l.id)},'Cerrar auditoría')));
+
+  const yoAudite = d.auditor && d.auditor === miId;
+  const revision = h('div',{class:'caja'},
+    h('div',{class:'eyebrow'},'2 · Revisión de un socio'),
+    rev.estado === 'pendiente' || rev.estado === 'aprobada' || rev.estado === 'observada' ? h('dl',{class:'meta'},
+      h('dt',{},'Auditó'), h('dd',{}, persona(d.auditor), d.ultimaAuditoria ? ` · ${fmtLargo.format(new Date(d.ultimaAuditoria))}` : ''),
+      h('dt',{},'Revisión'), h('dd',{}, h('span',{class:'pill '+e.c},e.t), rev.por ? [' ', persona(rev.por)] : null, rev.fecha ? ` · ${fmtLargo.format(new Date(rev.fecha))}` : ''))
+      : h('p',{class:'nota'},'Se habilita cuando se cierra la auditoría.'),
+    rev.estado ? h('textarea',{id:`rev-${l.id}`,rows:2,placeholder:'Comentario del revisor: qué falta, qué hay que arreglar y para cuándo',disabled:bloqueado,oninput:ev=>escribirRevision(l.id,ev.target.value)}, rev.comentario||'') : null,
+    yoAudite && rev.estado==='pendiente' ? h('p',{class:'nota'},'La hiciste vos: lo ideal es que la revise otro socio.') : null,
+    rev.estado ? h('div',{class:'acciones'},
+      h('button',{class:'btn naranja',disabled:bloqueado,onclick:()=>revisar(l.id,'aprobada')},'Aprobar'),
+      h('button',{class:'btn',disabled:bloqueado,onclick:()=>revisar(l.id,'observada')},'Pedir cambios')) : null);
+
+  const det = document.getElementById('detalle');
+  det.replaceChildren(
+    h('div',{class:'det-head'},
+      h('div',{class:'fila'}, h('div',{}, h('div',{class:'eyebrow',style:'color:var(--head-muted)'},`Responsable: ${l.resp}`), h('h2',{id:'det-titulo'},l.n)),
+        h('button',{class:'cerrar',onclick:cerrarDetalle},'Cerrar')),
+      h('p',{},`${l.freq} (antes: ${l.antes.toLowerCase()}). `, p ? `Próxima: ${fmtLargo.format(p)}.` : 'Sin fecha hasta que haya pedidos reales.')),
+    h('div',{class:'det-cuerpo'},
+      h('div',{style:'display:grid;gap:8px'}, h('div',{class:'leyenda'},
+        h('span',{},h('i',{class:'dot d-verde'}),`${c.verde} bien`), h('span',{},h('i',{class:'dot d-amarillo'}),`${c.amarillo} a mirar`),
+        h('span',{},h('i',{class:'dot d-rojo'}),`${c.rojo} mal`), h('span',{},h('i',{class:'dot d-pend'}),`${c.pend} sin revisar`)), barra),
+      bloqueado ? h('p',{class:'aviso'}, db ? 'Podés ver esta auditoría, pero no tenés permiso para cambiarla. Pedile acceso de edición a Rodrigo.' : 'Para marcar puntos, abrí el tablero en claude.ai con tu sesión iniciada.') : null,
+      auditoria, ...lista, revision));
+  nombres();
+}
+
+/* ---------- Escrituras ---------- */
+let miId = null;
+function base(id){ if (!estado[id]) estado[id] = {items:{}}; if (!estado[id].items) estado[id].items = {}; return estado[id]; }
+function guardar(id){ pendiente[id] = true; if (!enVuelo[id]) vaciar(id); }
+async function vaciar(id){
+  enVuelo[id] = true;
+  while (pendiente[id]){
+    pendiente[id] = false;
+    const cuerpo = JSON.parse(JSON.stringify(estado[id]));
+    try { await db.doc('lineas/'+id).set(cuerpo); }
+    catch(e){ avisar(e && e.code === 'permission_denied' ? 'No tenés permiso para guardar cambios en este tablero.' : 'No se pudo guardar el último cambio. Revisá la conexión y volvé a marcarlo.', 'bad'); }
+  }
+  enVuelo[id] = false;
+}
+function marcar(id,i,v){
+  const d = base(id); d.items[i] = Object.assign({}, d.items[i], {estado:v});
+  d.actualizado = new Date().toISOString(); if (miId) d.por = miId;
+  guardar(id); repintar();
+}
+const timers = {};
+function escribir(id,i,campo,valor){
+  const d = base(id); d.items[i] = Object.assign({}, d.items[i], {[campo]:valor});
+  clearTimeout(timers[id+i+campo]); timers[id+i+campo] = setTimeout(()=>guardar(id), 700);
+}
+function escribirRevision(id,valor){
+  const d = base(id); d.revision = Object.assign({}, d.revision, {comentario:valor});
+  clearTimeout(timers['rev'+id]); timers['rev'+id] = setTimeout(()=>guardar(id), 700);
+}
+async function cerrarAuditoria(id){
+  const l = LINEAS.find(x=>x.id===id), d = base(id), c = contar(l), ahora = new Date().toISOString();
+  try {
+    const ref = await db.collection('historial').add({linea:id, fecha:ahora, verde:c.verde, amarillo:c.amarillo, rojo:c.rojo, pend:c.pend, auditor:miId||null, revision:{estado:'pendiente'}});
+    d.ultimaAuditoria = ahora; d.auditor = miId || null; d.ultimoHistorial = ref.id; d.revision = {estado:'pendiente'};
+    guardar(id); repintar();
+  } catch(e){ avisar('No se pudo cerrar la auditoría. Probá de nuevo en un momento.','bad'); }
+}
+async function revisar(id, est){
+  const d = base(id), ahora = new Date().toISOString();
+  d.revision = Object.assign({}, d.revision, {estado:est, por:miId||null, fecha:ahora});
+  guardar(id); repintar();
+  if (d.ultimoHistorial){
+    try { await db.doc('historial/'+d.ultimoHistorial).update({revision:{estado:est, por:miId||null, fecha:ahora, comentario:d.revision.comentario||''}}); }
+    catch(e){ avisar('La revisión quedó en la línea, pero no se pudo anotar en el historial.','bad'); }
+  }
+}
+function nuevaRonda(id){
+  const d = base(id); d.items = {}; d.revision = null; d.actualizado = new Date().toISOString();
+  guardar(id); repintar();
+}
+
+/* ---------- Ciclo ---------- */
+function avisar(t,tipo){ const a = document.getElementById('aviso'); a.textContent = t; a.dataset.tipo = tipo||''; a.hidden = !t; }
+function conexion(t,c){ const el = document.getElementById('conexion'); el.className = 'conexion '+(c||''); el.querySelector('span').textContent = t; }
+function repintar(){
+  pintarResumen(); pintarMapa(); pintarCalendario(); pintarHistorial();
+  const det = document.getElementById('detalle');
+  if (abierta && !det.contains(document.activeElement) || abierta && document.activeElement?.tagName === 'BUTTON') pintarDetalle();
+}
+
+document.getElementById('velo').addEventListener('click', cerrarDetalle);
+document.addEventListener('keydown', e=>{ if (e.key === 'Escape' && abierta) cerrarDetalle(); });
+pintarActividad(); repintar();
+
+(async ()=>{
+  try { db = await claude.use('db'); user = await claude.use('user'); } catch(e){ db = null; }
+  if (!db){ conexion('Sin base compartida: solo lectura','mal'); avisar('El tablero muestra el calendario y las líneas, pero para marcar auditorías hay que abrirlo en claude.ai con la sesión iniciada.'); repintar(); return; }
+  try { miId = user ? await user.id() : null; const ok = user ? await user.can('data.write') : null; puedeEscribir = ok !== false; } catch(e){}
+  const espera = setTimeout(()=>{ if (!conectado){ conexion('La base no responde todavía','mal'); avisar('No se pudo leer la base compartida. Lo que ves puede no estar al día.'); } }, 10000);
+  db.collection('lineas').onSnapshot(snap=>{
+    for (const d of snap.docs){ if (!pendiente[d.id] && !enVuelo[d.id]) estado[d.id] = JSON.parse(JSON.stringify(d.data())); }
+    if (!snap.metadata.fromCache){ conectado = true; clearTimeout(espera); conexion(puedeEscribir ? 'Conectado · los cambios se guardan solos' : 'Conectado · solo lectura','ok'); avisar(''); }
+    repintar();
+  }, ()=>{ clearTimeout(espera); conexion('Se cortó la conexión con la base','mal'); avisar('Se cortó la conexión. Recargá la página para volver a ver los cambios de los demás.','bad'); });
+  db.collection('historial').orderBy('fecha','desc').limit(60).onSnapshot(snap=>{
+    historial = snap.docs.map(d=>Object.assign({id:d.id}, d.data())); pintarHistorial();
+  }, ()=>{});
+})();
+</script>

@@ -11,21 +11,65 @@ una factura de la IA que nadie esperaba.
 
 Las tres primeras son las que pidió Rodrigo; las demás son sugeridas y las confirman los socios.
 
-| # | Línea | Qué mira, en una frase | Cada cuánto | Prioridad |
+| # | Línea | Qué mira, en una frase | Cada cuánto (ajustado el 2/12) | Prioridad |
 |---|---|---|---|---|
-| 1 | **Legal** | Términos, privacidad, datos personales (Ley 18.331), marca y licencias | Mensual | Muy alta |
-| 2 | **Comercial** | Que lo que la web y los mensajes prometen sea lo que el producto hace; precios y planes al día | Mensual | Muy alta |
-| 3 | **Cobros** | Que cada pago de Mercado Pago quede bien registrado, sin cobros dobles ni cuentas activas sin pagar | Semanal | Muy alta |
+| 1 | **Legal** | Términos, privacidad, datos personales (Ley 18.331), marca y licencias | **Quincenal** hasta publicar términos y privacidad; después mensual | Muy alta |
+| 2 | **Comercial** | Que lo que la web y los mensajes prometen sea lo que el producto hace; precios y planes al día | **Semanal** hasta que termine la beta (18/12); después mensual | Muy alta |
+| 3 | **Cobros** | Que cada pago de Mercado Pago quede bien registrado, sin cobros dobles ni cuentas activas sin pagar | Semanal; **diaria del 14 al 18/12** | Muy alta |
 | 4 | Funcionamiento del producto | Que el recorrido completo (entrevista → marca → contenidos → web) ande en compu y celular con una marca inventada | Semanal | Muy alta |
 | 5 | Costos de la IA | Saldo del AI Gateway, costo por marca, gastos raros (ver `/costos`) | Semanal | Alta |
-| 6 | Seguridad y accesos | Claves fuera de git, quién tiene acceso a qué, 2FA del admin, librerías sin fallas (`npm audit`) | Mensual | Alta |
-| 7 | Contable e impositivo | Facturas (CFE de DGI) por cada cobro, BPS, que los números del panel cierren con Mercado Pago | Mensual | Alta |
-| 8 | Calidad de lo que genera la IA | Revisar una muestra de `/pruebas`: datos inventados, textos raros, logos rotos, contenido inapropiado | Quincenal | Media |
+| 6 | Seguridad y accesos | Claves fuera de git, quién tiene acceso a qué, 2FA del admin, librerías sin fallas (`npm audit`) | **Quincenal** hasta la beta paga; después mensual | Alta |
+| 7 | Contable e impositivo | Facturas (CFE de DGI) por cada cobro, BPS, que los números del panel cierren con Mercado Pago | Mensual, **desde el primer cobro real** | Alta |
+| 8 | Calidad de lo que genera la IA | Revisar una muestra de `/pruebas`: datos inventados, textos raros, logos rotos, contenido inapropiado | **Semanal** mientras se cambia el motor de marca; después quincenal | Alta |
 | 9 | Proveedores y vencimientos | Dominio, Vercel, Supabase, ElevenLabs, Mercado Pago: planes, límites, renovaciones y tarjetas | Mensual | Media |
-| 10 | Atención al cliente | Consultas sin responder, devoluciones pedidas y cómo se resolvieron | Semanal (cuando haya clientes) | Media |
-| 11 | BranderIA (productos) | Cuando se lancen pedidos reales: proveedores, tiempos de entrega, reclamos | Mensual (cuando exista) | Más adelante |
+| 10 | Atención al cliente | Consultas sin responder, devoluciones pedidas y cómo se resolvieron | Desde el 14/12: **diaria durante la beta**, después semanal | Media |
+| 11 | BranderIA (productos) | Cuando se lancen pedidos reales: proveedores, tiempos de entrega, reclamos | Mensual, cuando haya pedidos reales | Más adelante |
 
 El detalle de qué se revisa en cada línea está en [`checklist.md`](checklist.md).
+
+### Por qué se ajustaron las frecuencias (2/12/2026)
+
+Se miró en qué se trabajó del 2/11 al 2/12: 44 commits en todas las ramas, casi todos desde el 25/11. Lo que más
+se movió, más seguido se audita:
+
+| Área | Commits | Qué se tocó | Cambio |
+|---|---|---|---|
+| Motor de marca (estilos, fuentes, logo, entrevista) | 24 | Catálogo de 15 estilos y de 206 fuentes | Calidad de la IA pasa de quincenal a **semanal** |
+| Cobros | 15 | Mercado Pago, `/crear/desbloquear`, `api/cobros`, panel de cobros | Sigue semanal y suma **diaria en la beta** |
+| Comercial (planes, beta, comparar) | 12 | `/crear/planes`, `/crear/comparar`, invitaciones de la beta | Pasa de mensual a **semanal** hasta el 18/12 |
+| Legal | 4 (+6 archivos) | Términos, privacidad, reembolso y "de quién es la marca", en borrador | Pasa de mensual a **quincenal** |
+| Seguridad y accesos | 5 | 2FA del admin, `proxy.ts`, `api/admin`, cuentas en Supabase | Pasa de mensual a **quincenal** |
+| BranderIA | 7 | Pedidos por WhatsApp, en una rama aparte | Sin cambio: todavía no hay pedidos reales |
+| Contenidos y web del cliente | 0 | Nada | Dentro de Funcionamiento, se recorren pero sin ir a fondo |
+
+### Auditorías extra, por cambios
+
+Además del calendario, toca una auditoría extra de la línea cuando entra a `main` un cambio en:
+
+| Si cambia… | Se audita |
+|---|---|
+| `api/cobros`, `lib/mercadopago.ts`, `crear/desbloquear`, `suscripcion-activa.ts`, `cuentas.sql` | Cobros |
+| `crear/planes`, `crear/comparar`, la portada (`brandia.html`), textos de la beta | Comercial |
+| `equipo/legales/`, cualquier pantalla que pida datos personales | Legal |
+| `lib/ia/` (prompts, catálogos, modelos) | Calidad de la IA y Costos de la IA |
+| `proxy.ts`, `app/admin`, `api/admin`, tablas de Supabase, librerías nuevas | Seguridad y accesos |
+
+## Tablero de auditorías
+
+El panel para revisar las auditorías es https://claude.ai/artifact/G9brYHyHBQxyFujo3WJxkj (su código está en
+[`tablero.html`](tablero.html)). Lo que marca un socio lo ven los otros dos al instante. Muestra:
+
+- **Hoy:** auditorías atrasadas, las que tocan en 2 días, puntos en rojo, las que esperan revisión y los días que
+  faltan para la beta paga.
+- **Mapa de control:** las 11 líneas, cada una con un anillo de verdes, amarillos y rojos; las atrasadas, primero.
+- **Próximas 4 semanas:** qué auditoría toca cada día, con la beta marcada.
+- **Dónde se trabajó:** los commits del último mes por área y cómo cambió la frecuencia.
+- **Historial:** cada auditoría cerrada, con quién la hizo y quién la revisó.
+
+Tocando una línea se abre su checklist. El recorrido es: **1.** el que audita marca cada punto (Bien, Mirar o Mal)
+con su prueba y la cierra; **2.** otro socio la revisa y la aprueba o pide cambios; **3.** "Empezar nueva ronda"
+la deja lista para la próxima. Si se cambia `checklist.md`, hay que cambiar también la lista de `tablero.html` y
+volver a publicarlo.
 
 ## Cómo se hace una auditoría
 
@@ -46,9 +90,10 @@ persona y Claude la guía.
 
 | Frecuencia | Líneas | Día sugerido |
 |---|---|---|
-| Semanal | Cobros, Funcionamiento, Costos de la IA, Atención al cliente | Lunes |
-| Quincenal | Calidad de la IA | 1.er y 3.er lunes |
-| Mensual | Legal, Comercial, Seguridad, Contable, Proveedores, BranderIA | Primer lunes del mes |
+| Diaria (14 al 18/12) | Cobros, Atención al cliente | Cada día de la beta |
+| Semanal | Cobros, Comercial, Funcionamiento, Costos de la IA, Calidad de la IA | Lunes |
+| Quincenal | Legal, Seguridad y accesos | 1.er y 3.er lunes |
+| Mensual | Contable, Proveedores, BranderIA | Primer lunes del mes |
 
 Primera ronda completa: **antes de que pague la primera persona real** (beta del 14 al 18/12).
 
