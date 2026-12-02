@@ -359,6 +359,9 @@ export function BranderiaNueva() {
     return () => control.abort();
   }, [arrancar]);
 
+  // Antes de cualquier return: los hooks siempre en el mismo orden
+  const alCerrar = useCallback(() => setInicio({ tipo: "listo" }), []);
+
   if (marca === null) return <main className="min-h-0 overflow-y-auto" />;
 
   /** Suma productos: "Otras opciones" (sin pedido) o los que pide en palabras. Aparecen cuando tienen foto. */
@@ -442,8 +445,6 @@ export function BranderiaNueva() {
   function fijar(id: string, n: number) {
     setCantidad((c) => ({ ...c, [id]: n }));
   }
-
-  const alCerrar = useCallback(() => setInicio({ tipo: "listo" }), []);
 
   return (
     <main className="min-h-0 overflow-y-auto">
