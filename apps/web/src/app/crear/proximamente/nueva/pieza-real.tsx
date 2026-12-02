@@ -10,7 +10,8 @@ import { CLAVE_BRANDERIA } from "@/components/branderia/branderia";
 // PRUEBA ESTÉTICA: en las tarjetas de "Lo que viene" que ya funcionan (o que muestran algo que ya genera la IA),
 // piezas reales en vez del dibujo en gris:
 // - con la marca de la persona en esta pestaña: sus fotos de BranderIA, si las tiene (lo demás queda en gris);
-// - sin marca, o con la de ejemplo: las de Pizca, marcadas «Ejemplo · Pizca, marca de prueba».
+// - con la de ejemplo (solo si se tocó «Usar marca de ejemplo»): las de Pizca, marcadas «Ejemplo · Pizca, marca de prueba»;
+// - sin marca: el dibujo en gris.
 // Lo que está en construcción nunca muestra piezas: sigue en gris.
 
 type Fuente = { tipo: "propia"; fotos: string[] } | { tipo: "ejemplo" } | { tipo: "nada" };
@@ -18,7 +19,9 @@ type Fuente = { tipo: "propia"; fotos: string[] } | { tipo: "ejemplo" } | { tipo
 function leer(): Fuente {
   try {
     const m = JSON.parse(sessionStorage.getItem(CLAVE_IDENTIDAD) ?? "null");
-    if (!m?.identidad?.nombre || esEjemplo()) return { tipo: "ejemplo" };
+    // Las piezas de Pizca, solo si la persona tocó «Usar marca de ejemplo» en el comparador
+    if (esEjemplo()) return { tipo: "ejemplo" };
+    if (!m?.identidad?.nombre) return { tipo: "nada" };
     const b = JSON.parse(sessionStorage.getItem(CLAVE_BRANDERIA) ?? "null") as { fotos?: Record<string, string> } | null;
     return { tipo: "propia", fotos: Object.values(b?.fotos ?? {}) };
   } catch {
