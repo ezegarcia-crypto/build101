@@ -18,6 +18,13 @@
 /** true mientras estas funciones sean de mentira. Con el cobro conectado, false. */
 export const COBRO_DE_MENTIRA = false;
 
+/**
+ * true mientras los socios no cierren qué incluye cada mes de "Tu marca andando" (B1): cuántos posteos,
+ * historias y reels. La suscripción muestra "Cantidades de ejemplo". Se pone en false cuando miSuscripcion()
+ * devuelva las cantidades del plan cerrado, aunque el cobro siga de mentira.
+ */
+export const CANTIDADES_DE_EJEMPLO = true;
+
 // --- Cómo se habla con /api/cobros -------------------------------------------------------------------------
 
 /** El id de la marca abierta en esta pestaña, en la cuenta (lo deja lib/marcas-cuenta.ts al guardarla o abrirla). */
@@ -83,13 +90,20 @@ export type EstadoDeLaMarca = {
  * Lo que pasó con un pago, para el mensaje al volver de Mercado Pago (/crear/cuenta?pago=…).
  * - confirmando: Mercado Pago dijo "aprobado" pero el aviso verificado todavía no llegó (unos segundos)
  * - sin-pagar: volvió sin pagar (caso 04)
+ * - repetido: entró un segundo pago de una marca que ya estaba paga (caso 05). Se devuelve y va a "Para revisar"
+ *   del panel de Rodrigo
  */
-export type Resultado = "aprobado" | "confirmando" | "pendiente" | "rechazado" | "sin-pagar";
+export type Resultado = "aprobado" | "confirmando" | "pendiente" | "rechazado" | "sin-pagar" | "repetido";
 
 export type ResultadoDelPago = {
   resultado: Resultado;
   /** Qué se pagó: la marca (pago único) o la suscripción */
   plan: "marca" | "mensual";
+  /**
+   * Caso 05: la marca ya estaba paga antes de este intento (por ejemplo, volvió atrás y abrió el pago otra vez).
+   * Con "rechazado" o "sin-pagar", la pantalla dice "Tu marca ya es tuya" y no invita a pagar.
+   */
+  marcaYaPagada?: boolean;
 };
 
 /** Lo que incluye cada mes de la suscripción y cuánto se usó. Los números los define B1 */
@@ -203,12 +217,29 @@ export async function misFacturas(): Promise<Factura[]> {
 /** Solo para la mentira: el estado de la marca que se simula en esta pestaña. Se borra con el cobro real. */
 export const CLAVE_SIMULADA = "brandia:cobro-de-mentira";
 
+function leerSimulado(): EstadoMarca | null {
+  try {
+    const v = sessionStorage.getItem(CLAVE_SIMULADA);
+    if (v === "sin-pagar" || v === "pendiente" || v === "pagada" || v === "devuelta") return v;
+  } catch {}
+  return null;
+}
+
 /** Simula un estado de la marca en esta pestaña (desde la muestra). */
 export function simularEstado(estado: EstadoMarca) {
   try {
-    if (estado === "sin-pagar") sessionStorage.removeItem(CLAVE_SIMULADA);
-    else sessionStorage.setItem(CLAVE_SIMULADA, estado);
+    sessionStorage.setItem(CLAVE_SIMULADA, estado);
   } catch {}
+}
+
+/**
+ * Si el brandbook se muestra como vista previa (logo en baja con marca de agua y descargas con candado).
+ * Con el cobro de verdad, siempre: lo decide estadoDeLaMarca(). Mientras sea de mentira, solo si el equipo simuló
+ * un estado en esta pestaña desde /crear/muestra-cobro. Si no, la marca se ve y se descarga entera, como antes
+ * del cobro: nadie puede pagar todavía, así que nadie queda trabado.
+ */
+export function vistaPreviaActiva(): boolean {
+  return !COBRO_DE_MENTIRA || leerSimulado() !== null;
 }
 
 const enDias = (dias: number) => {

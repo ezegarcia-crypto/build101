@@ -30,11 +30,13 @@ export default function Header() {
     <header className="border-b">
       <div className="mx-auto flex max-w-[1080px] items-center justify-between gap-2 px-4 py-3 sm:gap-3">
         {branderia ? (
-          <Link href="/" aria-label="BranderIA, de BrandIA: inicio" className="flex h-7 shrink-0 items-center">
+          // La portada (/) es el HTML de la web original (public/brandia.html), no una página de Next: va con <a> y
+          // no con <Link>, que la pide por adelantado como página de Next y deja un 404 en la consola.
+          <a href="/" aria-label="BranderIA, de BrandIA: inicio" className="flex h-7 shrink-0 items-center">
             <LogoBranderia className="text-[22px] sm:text-[28px]" />
-          </Link>
+          </a>
         ) : (
-          <Link href="/" aria-label="BrandIA, inicio" className="shrink-0">
+          <a href="/" aria-label="BrandIA, inicio" className="shrink-0">
             {/* El logo nunca se recrea: se usan los SVG originales de brandia/marca/logo */}
             <img src="/marca/logo-horizontal.svg" alt="BrandIA" className="h-5 w-auto min-[400px]:h-6 sm:h-7 dark:hidden" />
             <img
@@ -42,7 +44,7 @@ export default function Header() {
               alt="BrandIA"
               className="hidden h-5 w-auto min-[400px]:h-6 sm:h-7 dark:block"
             />
-          </Link>
+          </a>
         )}
         <div className="flex items-center gap-1 sm:gap-3">
           {enLaApp && (

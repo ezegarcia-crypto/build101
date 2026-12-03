@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Armando } from "@/components/entrevista/armando";
+import { AvisoVistaPrevia, ConVistaPrevia } from "@/components/cobro/vista-previa";
 import { CLAVE_FICHA } from "@/components/entrevista/ficha";
 import { BotonWeb } from "@/components/boton-web";
 import { alternar } from "@/components/me-gusta";
@@ -473,8 +474,8 @@ export function GenerarMarca() {
         brief,
         gustan: todas
           .filter((d) => gustos.current.caminos.includes(claveDe(d)))
-          .map((d) => ({ nombre: d.nombre, idea: d.idea, colores: colores(d) })),
-        vistos: todas.map((d) => ({ nombre: d.nombre, colores: colores(d) })),
+          .map((d) => ({ nombre: d.nombre, idea: d.idea, colores: colores(d), estilo: d.estilo?.familia })),
+        vistos: todas.map((d) => ({ nombre: d.nombre, colores: colores(d), estilo: d.estilo?.familia })),
         colores: gustos.current.colores,
         pedido: pedidoCaminos.trim() || undefined,
       });
@@ -664,7 +665,7 @@ export function GenerarMarca() {
         )}
 
         {estado.tipo === "lista" && (
-          <>
+          <ConVistaPrevia>
             <div className={`${s.entra} mt-10 mb-8 flex flex-wrap items-end justify-between gap-4`}>
               <h1 className="display">
                 Esta es <span className={s.it}>{estado.identidad.nombre}</span>.
@@ -673,6 +674,7 @@ export function GenerarMarca() {
                 Cambiar nombre o camino
               </Button>
             </div>
+            <AvisoVistaPrevia />
             <Brandbook
               identidad={estado.identidad}
               logos={estado.logos}
@@ -722,7 +724,7 @@ export function GenerarMarca() {
               </Link>
               <BotonWeb />
             </div>
-          </>
+          </ConVistaPrevia>
         )}
       </div>
     </main>

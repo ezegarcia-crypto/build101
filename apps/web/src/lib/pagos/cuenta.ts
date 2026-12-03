@@ -138,13 +138,24 @@ export async function resultadoPago(usuario: string, id: string): Promise<Result
   const estado = await confirmarCobro(usuario, id).catch(() => null);
   if (estado === "activa") return { resultado: "aprobado", plan };
 
+  // Caso 05: esa marca ya estaba paga por otro pago (volvió atrás y abrió el pago otra vez). La pantalla dice
+  // "Tu marca ya es tuya" en vez de invitar a pagar de nuevo
+  const yaPagada =
+    plan === "marca" && fila.marca
+      ? (await suscripcionesDe(usuario)).some(
+          (f) => f.id !== id && f.plan === "marca" && f.marca === fila.marca && f.estado === "activa",
+        )
+      : false;
+  const marcaYaPagada = yaPagada || undefined;
+
   const cobros = (await cobrosDe(usuario)).filter((c) => c.suscripcion === id);
   const ultimo = cobros[0];
-  if (!ultimo) return { resultado: "sin-pagar", plan };
-  // Mercado Pago dijo "aprobado" pero la suscripción todavía no quedó activa: unos segundos más
-  if (ultimo.estado === "approved") return { resultado: "confirmando", plan };
-  if (ESPERANDO.has(ultimo.estado)) return { resultado: "pendiente", plan };
-  return { resultado: "rechazado", plan };
+  if (!ultimo) return { resultado: "sin-pagar", plan, marcaYaPagada };
+  // Mercado Pago dijo "aprobado" pero la suscripción todavía no quedó activa: unos segundos más. Si la marca ya
+  // estaba paga, este segundo pago es repetido (la base no deja activar dos veces la misma marca)
+  if (ultimo.estado === "approved") return { resultado: yaPagada ? "repetido" : "confirmando", plan };
+  if (ESPERANDO.has(ultimo.estado)) return { resultado: "pendiente", plan, marcaYaPagada };
+  return { resultado: "rechazado", plan, marcaYaPagada };
 }
 
 // ─── La suscripción ──────────────────────────────────────────────────────────────────────────────────────────
