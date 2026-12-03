@@ -24,6 +24,7 @@ import {
   pagarMarca,
   type Precio,
   precioDeLaMarca,
+  vistaPreviaActiva,
 } from "@/lib/cobro-pantallas";
 
 // "Desbloqueá tu marca": la vista previa de la marca de la persona, qué es gratis y qué se paga, el precio y el
@@ -71,8 +72,12 @@ export function Desbloquear() {
   // botón; la referencia frena el segundo clic en el acto.
   const abriendo = useRef(false);
   const [error, setError] = useState("");
+  // Mientras el cobro sea de mentira, la marca se ve entera, sin marca de agua, salvo que el equipo simule un
+  // estado en la muestra (/crear/muestra-cobro). Se lee después de cargar, como en ConVistaPrevia.
+  const [previaActiva, setPreviaActiva] = useState(false);
 
   useEffect(() => {
+    setPreviaActiva(vistaPreviaActiva());
     setMarca(leerMarca());
     precioDeLaMarca()
       .then(setPrecio)
@@ -130,7 +135,7 @@ export function Desbloquear() {
         )}
 
         <section className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <TuVistaPrevia marca={marca} pagada={desbloqueada} />
+          <TuVistaPrevia marca={marca} pagada={desbloqueada || !previaActiva} />
 
           {desbloqueada ? (
             <YaEsTuya />
@@ -215,6 +220,12 @@ export function Desbloquear() {
           <h2 data-entra id="titulo-comparacion">
             Qué es gratis y qué se paga
           </h2>
+          {COBRO_DE_MENTIRA && !previaActiva && (
+            <p data-entra className="-mt-3 max-w-2xl text-muted-foreground">
+              Así va a ser cuando empecemos a cobrar. Por ahora, tu marca se ve y se descarga entera desde tu
+              brandbook.
+            </p>
+          )}
           {/* En el celular, una tarjeta por fila: la tabla de tres columnas no entra */}
           <ul data-entra className="flex flex-col divide-y overflow-hidden rounded-[14px] border bg-card sm:hidden">
             {COMPARACION.map((f) => (
@@ -342,6 +353,8 @@ function TuVistaPrevia({ marca, pagada }: { marca: MarcaGuardada | null | undefi
   const logo = marca ? logoDeMarca(marca.logos ?? [], marca.elegido) : null;
   const src = logo?.imagen ?? (identidad?.logo?.isotipo_svg ? svgADataUrl(identidad.logo.isotipo_svg) : undefined);
   const previa = useImagenPrevia(src, !pagada, "#ffffff");
+  // Paga (o sin vista previa mientras el cobro es de mentira): el logo original
+  const imagen = pagada ? src : previa;
 
   useEffect(() => {
     if (identidad?.fuentes_url) cargarFuentes(identidad.fuentes_url);
@@ -376,9 +389,9 @@ function TuVistaPrevia({ marca, pagada }: { marca: MarcaGuardada | null | undefi
       </div>
       {/* El lienzo es de la marca del cliente: nada de BrandIA acá salvo la marca de agua */}
       <div className="grid aspect-square w-full max-w-[320px] place-items-center self-center overflow-hidden rounded-[10px] bg-white">
-        {previa ? (
+        {imagen ? (
           <img
-            src={previa}
+            src={imagen}
             alt={pagada ? `Logo de ${identidad.nombre}` : `Logo de ${identidad.nombre} (vista previa en baja resolución)`}
             className="size-full object-contain"
             draggable={false}
