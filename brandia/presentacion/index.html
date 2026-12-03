@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>BrandIA · Presentación</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--grafito:#1E1E1C;--naranja:#FF5C1A;--cemento:#C9C6BE;--hueso:#EDECE8;--piedra:#5C5A54;--tinta:#B23B0A;--linea:rgba(30,30,28,.14)}
+  @page{size:1200px 675px;margin:0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--hueso);color:var(--grafito);font-family:'Instrument Sans',Helvetica,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .s{width:1200px;height:675px;position:relative;overflow:hidden;padding:72px 80px;page-break-after:always;background:var(--hueso)}
+  .s:last-child{page-break-after:auto}
+  .logo{position:absolute;top:56px;right:80px;height:26px}
+  .label{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--piedra);font-weight:600;margin-bottom:18px}
+  h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.02}
+  h2{font-size:58px}
+  h2 em,h1 em{font-style:italic;font-weight:400}
+  h3{font-size:30px;line-height:1.1}
+  p{font-size:17px;line-height:1.5;color:var(--piedra)}
+  .dot{color:var(--naranja)}
+  .cols{display:grid;gap:40px}
+  .col{border-top:1px solid var(--linea);padding-top:18px}
+  .num{font-size:12px;color:var(--piedra);letter-spacing:.1em;margin-bottom:14px}
+
+  /* 1 · portada */
+  .portada{background:var(--grafito);color:var(--hueso);display:flex;flex-direction:column;justify-content:space-between}
+  .portada img{height:40px;align-self:flex-start}
+  .portada h1{font-size:92px;max-width:900px}
+  .portada .pie{display:flex;justify-content:space-between;align-items:flex-end;font-size:16px;color:#A8A49B}
+  .portada .pie b{color:var(--hueso);font-weight:500}
+
+  /* 2 · qué hacemos */
+  .comparar{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+  .card{background:#fff;border-radius:14px;padding:26px 26px 24px}
+  .card.yo{background:var(--grafito);color:var(--hueso)}
+  .card.yo p,.card.yo dd{color:#D9D6CF}
+  .card h4{font-family:'Fraunces',serif;font-size:26px;font-weight:600;margin-bottom:16px}
+  dl{display:grid;grid-template-columns:78px 1fr;row-gap:8px;font-size:15px}
+  dt{color:var(--piedra);font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding-top:3px}
+  .card.yo dt{color:#A8A49B}
+
+  /* 3 · misión */
+  .mv{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:56px}
+  .mv h3{font-size:29px;font-weight:400;line-height:1.22}
+  .frase{position:absolute;left:80px;bottom:64px;font-family:'Fraunces',serif;font-size:22px;font-style:italic}
+
+  /* 5-7 · capturas */
+  .cap{display:grid;grid-template-columns:360px 1fr;gap:48px;align-items:center;height:100%}
+  .cap h2{font-size:48px;margin-bottom:20px}
+  .cap ul{list-style:none;margin-top:22px;border-top:1px solid var(--linea)}
+  .cap li{font-size:15px;padding:10px 0;border-bottom:1px solid var(--linea)}
+  .shot{border-radius:14px;overflow:hidden;border:1px solid var(--linea)}
+  .shot img{display:block;width:100%}
+  .mod{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--grafito);border-radius:999px;padding:6px 12px;margin-bottom:22px}
+
+  /* 7 · BranderIA, muestrario */
+  .bhead{display:grid;grid-template-columns:560px 1fr;gap:40px;align-items:end;margin-bottom:22px}
+  .bhead h2{font-size:44px;white-space:nowrap}
+  .bhead p{font-size:15px}
+  .muestras{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 16px;width:960px}
+  .muestras figure{margin:0}
+  .muestras img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+  .muestras figcaption{font-size:12px;margin-top:6px;color:var(--grafito)}
+  .muestras figcaption i{font-style:normal;color:var(--piedra)}
+  .nota{position:absolute;right:80px;bottom:22px;font-size:11px;color:var(--piedra)}
+
+  /* 5 · proceso */
+  .proceso{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin-top:22px;align-items:start}
+  .proceso figure{margin:0;background:#fff;border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+  .proceso img{display:block;width:100%}
+  .proceso .grande img{height:auto}
+  .proceso .pila{display:grid;gap:14px}
+  .proceso .pila img{height:auto}
+  .proceso .pila figure:last-child img{height:190px;object-fit:cover;object-position:top}
+  .paso{display:block;font-size:13px;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--linea)}
+
+  /* 7 · contenidos */
+  .piezas{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:30px}
+  .piezas figure{margin:0}
+  .piezas img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;border:1px solid var(--linea)}
+  .piezas figcaption{font-size:12px;margin-top:6px}
+  .piezas figcaption i,.webs figcaption i{font-style:normal;color:var(--piedra)}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px}
+  .tags span{font-size:13px;border:1px solid var(--linea);background:#fff;border-radius:999px;padding:6px 12px}
+
+  /* 9 · web */
+  .webd{display:grid;grid-template-columns:600px 1fr;gap:28px;align-items:start}
+  .webd .principal{position:relative;margin:0}
+  .webd .principal>img{display:block;width:600px;height:375px;object-fit:cover;object-position:top;border-radius:12px;border:1px solid var(--linea)}
+  .webd .principal>img.cel{position:absolute;right:-16px;bottom:-24px;width:118px;height:255px;object-fit:cover;object-position:top;border-radius:18px;border:5px solid var(--grafito)}
+  .webd figcaption{font-size:12px;margin-top:8px}
+  .webs{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+  .webs figure{margin:0}
+  .webs img{display:block;width:100%;aspect-ratio:1048/456;object-fit:cover;object-position:top center;border-radius:8px;border:1px solid var(--linea)}
+  .webs figcaption{font-size:12px;margin-top:5px}
+
+  /* 10 · contacto */
+  .gente{margin-top:40px;border-top:1px solid var(--linea)}
+  .gente div{display:flex;justify-content:space-between;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--linea)}
+  .gente span{font-family:'Fraunces',serif;font-size:30px}
+  .gente .tel{font-size:22px;color:var(--grafito);text-decoration:none;font-weight:500;letter-spacing:.02em}
+  .datos{display:flex;gap:56px;margin-top:40px}
+  .datos b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--piedra);font-weight:600;margin-bottom:6px}
+  .datos a{font-size:22px;color:var(--tinta);text-decoration:none;font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- 1 · Portada -->
+<section class="s portada">
+  <img src="logo-horizontal-sobre-grafito.svg" alt="BrandIA">
+  <h1>Que se vea tan bien como <em>lo que hacés</em><span class="dot">.</span></h1>
+  <div class="pie">
+    <div><b>Marca, contenidos, web y productos con IA.</b><br>Para emprendedores, profesionales y PyMEs.</div>
+    <div>brandiamos.com</div>
+  </div>
+</section>
+
+<!-- 2 · Qué hacemos -->
+<section class="s">
+  <img class="logo" src="logo-horizontal.svg" alt="BrandIA">
+  <div class="label">Qué hacemos</div>
+  <h2>Tu marca completa,<br>con <em>inteligencia artificial</em>.</h2>
+  <p style="max-width:760px;margin-top:20px">Contás tu negocio por chat, escribiendo o con audios. BrandIA te arma la identidad, te genera los contenidos para tus redes, te hace la web y te produce los productos con tu marca. Todo en el mismo lugar.</p>
+  <div class="comparar">
+    <div class="card"><h4>Una agencia</h4><dl><dt>Tiempo</dt><dd>Meses</dd><dt>Precio</dt><dd>Miles de dólares</dd><dt>Después</dt><dd>Te pasa los archivos y chau</dd></dl></div>
+    <div class="card"><h4>Una plantilla</h4><dl><dt>Tiempo</dt><dd>Minutos</dd><dt>Precio</dt><dd>Barata</dd><dt>Después</dt><dd>Te quedás igual a todos</dd></dl></div>
+    <div class="card yo"><h4>BrandIA</h4><dl><dt>Tiempo</dt><dd>Una tarde</dd><dt>Precio</dt><dd>Precio de acceso</dd><dt>Después</dt><dd>Tu marca sigue produciendo, hasta impresa</dd></dl></div>
+  </div>
+</section>
+
+<!-- 3 · Misión y visión -->
+<section class="s">
+  <img class="logo" src="logo-horizontal.svg" alt="BrandIA">
+  <div class="label">Por qué existimos</div>
+  <h2>Una marca genérica podría ser de cualquiera. <em>Por eso no es de nadie.</em></h2>
+  <div class="mv">
+    <div class="col"><div class="num">MISIÓN · LO QUE HACEMOS</div><h3>Convertimos la historia de cada negocio en una marca lista para usar, publicar e imprimir.</h3></div>
+    <div class="col"><div class="num">VISIÓN · CÓMO LO HACEMOS</div><h3>Todo desde un mismo lugar: contás tu negocio, elegís entre opciones reales y BrandIA lo produce, lo publica y te lo manda.</h3></div>
+  </div>
+</section>
+
+<!-- 4 · A quién -->
+<section class="s">
+  <img class="logo" src="logo-horizontal.svg" alt="BrandIA">
+  <div class="label">En quiénes nos enfocamos</div>
+  <h2>Para quien ya tiene algo bueno<br><em>y quiere que se note</em>.</h2>
+  <div class="cols" style="grid-template-columns:repeat(3,1fr);margin-top:64px">
+    <div class="col"><div class="num">01</div><h3>Emprendedores</h3><p style="margin-top:12px">Arrancan con la marca ya hecha, en vez de improvisarla y quedar amateur.</p></div>
+    <div class="col"><div class="num">02</div><h3>Profesionales independientes</h3><p style="margin-top:12px">Una marca personal a la altura de su trabajo, sin contratar a un estudio.</p></div>
+    <div class="col"><div class="num">03</div><h3>PyMEs en crecimiento</h3><p style="margin-top:12px">Que la marca acompañe el salto del negocio, con contenido constante y productos propios.</p></div>
+  </div>
+</section>
+
+<!-- 5 · Así funciona -->
+<section class="s" style="padding-top:52px">
+  <img class="logo" src="logo-horizontal.svg" alt="BrandIA">
+  <div class="label">Así funciona, por dentro</div>
+  <h2 style="font-size:44px">De una charla <em>a tu marca</em>.</h2>
+  <div class="proceso">
+    <figure class="grande"><span class="paso">1 · Contás tu negocio, escribiendo o con audios</span><img src="app/proceso-entrevista.jpg" alt=""></figure>
+    <div class="pila">
+      <figure><span class="paso">2 · La IA propone nombres, cada uno con su porqué</span><img src="app/proceso-nombres.jpg" alt=""></figure>
+      <figure><span class="paso">3 · Elegís un camino: colores, letras y estilo</span><img src="app/proceso-caminos.jpg" alt=""></figure>
+    </div>
+  </div>
+  <div class="nota">Capturas reales de la plataforma, caso Bañado.</div>
+</section>
+
+<!-- 6 · Identidad -->
+<section class="s">
+  <img class="logo" src="logo-horizontal.svg" alt="BrandIA">
+  <div class="cap">
+    <div>
+      <div class="mod">Módulo A</div>
+      <h2>Generá tu <em>marca</em>.</h2>
+      <p>Con lo que elegiste, la IA arma tu identidad completa. Marcás lo que te gusta y pedís otras opciones hasta que sea tuya.</p>
+      <ul><li>Nombre con su porqué</li><li>Logo en sus cuatro versiones</li><li>Paleta, tipografías y voz</li><li>Brandbook en PDF y archivos listos para usar</li></ul>
+    </div>
+    <div class="shot"><img src="app/marca-logos.jpg" alt="Elección del logo en el brandbook de Bañado"></div>
+  </div>
+  <div class="nota">Captura real de la plataforma, caso Bañado.</div>
+</section>
+
+<!-- 7 · Contenidos -->
+<section class="s" style="padding-top:52px">
+  <img class="logo" src="logo-horizontal.svg" alt="BrandIA">
+  <div class="mod">Módulo B</div>
+  <div class="bhead">
+    <h2>Generá tus <em>contenidos</em>.</h2>
+    <p>Tu marca no se termina el día que la armás. La IA te prepara el mes con tu identidad y tu voz, con las fotos de tu rubro.</p>
+  </div>
+  <div class="piezas">
+    <figure><img src="app/pieza-banado-posteo.jpg" alt=""><figcaption>Posteo · <i>Bañado</i></figcaption></figure>
+    <figure><img src="app/pieza-postrein-posteo.jpg" alt=""><figcaption>Posteo · <i>Postrein</i></figcaption></figure>
+    <figure><img src="app/pieza-santarita-posteo.jpg" alt=""><figcaption>Posteo · <i>Santa Rita</i></figcaption></figure>
+    <figure><img src="app/pieza-friosur-posteo.jpg" alt=""><figcaption>Posteo · <i>Frío Sur</i></figcaption></figure>
+    <figure><img src="app/pieza-banado-carrusel.jpg" alt=""><figcaption>Carrusel · <i>Bañado</i></figcaption></figure>
+    <figure><img src="app/pieza-postrein-historia.jpg" alt=""><figcaption>Historia · <i>Postrein</i></figcaption></figure>
+  </div>
+  <div class="tags"><span>Plan del mes y calendario</span><span>Posteos, carruseles, historias y reels</span><span>No inventa datos: te pide confirmarlos</span><span>Todo listo para subir</span></div>
+  <div class="nota">Piezas reales generadas en la plataforma para cuatro marcas distintas.</div>
+</section>
+
+<!-- 7 · BranderIA -->
+<section class="s" style="padding-top:52px">
+  <img class="logo" src="logo-horizontal.svg" alt="BrandIA">
+  <div class="mod">Módulo C · BranderIA</div>
+  <div class="bhead">
+    <h2>De la pantalla <em>a la mano</em>.</h2>
+    <p>La IA elige los productos que le sirven a cada rubro y te muestra cada uno con tu marca aplicada. Armás tu kit y BrandIA lo produce y te lo manda.</p>
+  </div>
+  <div class="muestras">
+    <figure><img src="branderia/friosur-tarjetas.jpg" alt=""><figcaption>Tarjetas · <i>Frío Sur</i></figcaption></figure>
+    <figure><img src="branderia/oncemanos-etiqueta.jpg" alt=""><figcaption>Etiquetas · <i>Once Manos</i></figcaption></figure>
+    <figure><img src="branderia/banado-guia.jpg" alt=""><figcaption>Guía impresa · <i>Bañado</i></figcaption></figure>
+    <figure><img src="branderia/postrein-tarjeta-caja.jpg" alt=""><figcaption>Tarjeta y caja · <i>Postrein</i></figcaption></figure>
+    <figure><img src="branderia/friosur-carpeta.jpg" alt=""><figcaption>Carpetas · <i>Frío Sur</i></figcaption></figure>
+    <figure><img src="branderia/santarita-caja.jpg" alt=""><figcaption>Packaging · <i>Santa Rita</i></figcaption></figure>
+    <figure><img src="branderia/banado-gorra.jpg" alt=""><figcaption>Gorras · <i>Bañado</i></figcaption></figure>
+    <figure><img src="branderia/postrein-bolsa.jpg" alt=""><figcaption>Bolsas · <i>Postrein</i></figcaption></figure>
+    <figure><img src="branderia/friosur-campera.jpg" alt=""><figcaption>Ropa de trabajo · <i>Frío Sur</i></figcaption></figure>
+    <figure><img src="branderia/oncemanos-bolsa.jpg" alt=""><figcaption>Bolsas de tela · <i>Once Manos</i></figcaption></figure>
+  </div>
+  <div class="nota">Fotos generadas por la IA de BrandIA con la marca de cada negocio.</div>
+</section>
+
+<!-- 9 · Web -->
+<section class="s" style="padding-top:52px">
+  <img class="logo" src="logo-horizontal.svg" alt="BrandIA">
+  <div class="mod">Módulo D · Tu web</div>
+  <div class="bhead">
+    <h2>Tu web, <em>armada y publicada</em>.</h2>
+    <p>Unas pocas preguntas y la IA arma tu web con tu logo, tus colores, tus letras y tu voz. La cambiás pidiéndolo por chat y la publicás con un link y un QR.</p>
+  </div>
+  <div class="webd">
+    <figure class="principal"><img src="app/web-carrasco-cinco.png" alt=""><img class="cel" src="app/web-carrasco-cinco-cel.png" alt=""><figcaption>Publicada · <i style="font-style:normal;color:var(--piedra)">Carrasco Cinco, en compu y en celular</i></figcaption></figure>
+    <div class="webs">
+      <figure><img src="app/web-torqa.png" alt=""><figcaption>Publicada · <i>Torqa</i></figcaption></figure>
+      <figure><img src="app/web-santarita.jpg" alt=""><figcaption>Web · <i>Santa Rita</i></figcaption></figure>
+      <figure><img src="app/web-invisible.jpg" alt=""><figcaption>Web · <i>(IN)VISIBLE</i></figcaption></figure>
+      <figure><img src="app/web-banado.jpg" alt=""><figcaption>Web · <i>Bañado</i></figcaption></figure>
+    </div>
+  </div>
+  <div class="nota">Webs reales generadas en la plataforma. Fotos marcadas como ilustrativas.</div>
+</section>
+
+<!-- 10 · Contacto -->
+<section class="s">
+  <img class="logo" src="logo-horizontal.svg" alt="BrandIA">
+  <div class="label">Contacto</div>
+  <h2>BrandIAmos<span class="dot">?</span></h2>
+  <div class="gente">
+    <div><span>Ezequiel García</span><a class="tel" href="tel:+59894691660">094 691 660</a></div>
+    <div><span>Juan Pedro Portas</span><a class="tel" href="tel:+59899325003">099 325 003</a></div>
+    <div><span>Rodrigo Portas</span><a class="tel" href="tel:+59899711507">099 711 507</a></div>
+  </div>
+  <div class="datos">
+    <div><b>Probalo</b><a href="https://app.brandiamos.com">app.brandiamos.com</a></div>
+    <div><b>Conocenos</b><a href="https://brandiamos.com">brandiamos.com</a></div>
+  </div>
+</section>
+
+</body>
+</html>

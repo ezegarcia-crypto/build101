@@ -4,7 +4,9 @@ import { Button } from "@build101/ui/components/button";
 import { Check, Plus, RefreshCw, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Armando } from "@/components/entrevista/armando";
+import { Armando, useEspera } from "@/components/entrevista/armando";
+import { CIERRE } from "@/components/entrevista/b-de-tarjetas";
+
 import { alternar, MeGusta } from "@/components/me-gusta";
 import { MENSAJE_FRENO, puedoArrancarSolo } from "@/lib/freno";
 import type { Brief } from "@/lib/ia/brief";
@@ -68,6 +70,7 @@ export function Nombres({
   const [vistos, setVistos] = useState<string[]>([]);
   const [elegido, setElegido] = useState<string | null>(propio);
   const [pidiendo, setPidiendo] = useState(false);
+  const espera = useEspera(pidiendo, CIERRE.chica);
   const [error, setError] = useState<string | null>(null);
   const [guia, setGuia] = useState("");
   const [estilo, setEstilo] = useState<Estrategia | null>(null);
@@ -219,9 +222,9 @@ export function Nombres({
         Marcá con ♥ los que te gustan: los nuevos van por ahí y los de antes no se borran.
       </p>
 
-      {nombres.length === 0 && pidiendo && (
+      {nombres.length === 0 && espera.mostrar && (
         <div className="mt-6">
-          <Armando que="nombres" />
+          <Armando que="nombres" listo={espera.listo} />
         </div>
       )}
 
@@ -322,9 +325,9 @@ export function Nombres({
           {pidiendo && nombres.length ? "Pensando…" : estilo ? `Otros nombres: ${ESTILOS.find((e) => e.id === estilo)?.texto.toLowerCase()}` : "Otros nombres"}
         </Button>
       </form>
-      {pidiendo && nombres.length > 0 && (
+      {espera.mostrar && nombres.length > 0 && (
         <div className="mt-3">
-          <Armando que="nombres" />
+          <Armando que="nombres" listo={espera.listo} />
         </div>
       )}
       {elegido && !pidiendo && (
