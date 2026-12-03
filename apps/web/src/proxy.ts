@@ -3,13 +3,15 @@ import { type NextRequest, NextResponse } from "next/server";
 import { revisarClave } from "@/lib/clave-costos";
 import { COOKIE_EQUIPO, huellaDelEquipo } from "@/lib/equipo";
 
-// Los paneles /costos, /pruebas y /pedidos, y la muestra del cobro (/crear/muestra-cobro), son solo para el equipo:
-// el navegador pide una contraseña antes de mostrarlos.
+// Los paneles /costos, /pruebas, /pedidos y /pilotos, y la muestra del cobro (/crear/muestra-cobro), son solo para
+// el equipo: el navegador pide una contraseña antes de mostrarlos.
 // La contraseña es la variable de entorno COSTOS_CLAVE (en Vercel y, si querés, en apps/web/.env.local).
 // El usuario puede ser cualquiera. Sin la variable, en la web publicada el panel no se abre;
 // en la compu de cada uno (npm run dev) se abre igual.
 
-export const config = { matcher: ["/costos", "/pruebas", "/pruebas/:path*", "/pedidos", "/crear/muestra-cobro"] };
+export const config = {
+  matcher: ["/costos", "/pruebas", "/pruebas/:path*", "/pedidos", "/pilotos", "/crear/muestra-cobro"],
+};
 
 export async function proxy(req: NextRequest) {
   const estado = revisarClave(req.headers.get("authorization"));
