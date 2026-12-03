@@ -1,19 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 
-import { revisarClave } from "@/lib/clave-costos";
+import { esAdmin } from "@/lib/admin/sesion";
 import { darPiloto, pilotoSchema, terminarPiloto } from "@/lib/pilotos";
 
-// Dar y terminar cuentas piloto. Cada acción revisa la contraseña del panel de nuevo, como /costos y /pedidos:
+// Dar y terminar cuentas piloto. Cada acción revisa de nuevo la sesión de administrador, como /costos y /pedidos:
 // Next.js deja llamar a una acción desde cualquier dirección del sitio.
 
 export type EstadoForm = { ok: boolean; mensaje: string | null };
 
 async function autorizado() {
-  const estado = revisarClave((await headers()).get("authorization"));
-  return estado === "ok" || estado === "abierto";
+  return esAdmin();
 }
 
 const fecha = new Intl.DateTimeFormat("es-UY", { day: "numeric", month: "long", timeZone: "America/Montevideo" });
