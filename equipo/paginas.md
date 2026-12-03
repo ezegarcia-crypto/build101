@@ -193,6 +193,27 @@ Mercado Pago cómo quedó y recién ahí marca la suscripción activa en Supabas
 Los precios y lo que incluye cada plan se cambian en `apps/web/src/lib/planes.ts`. Arriba dice "Beta abierta:
 hoy lo probás gratis" y que son precios de lanzamiento.
 
+### Prueba estética: propuestas de pantallas (solo para el equipo)
+
+Vienen de la rama `prueba-estetica` (Juan Pedro). Son **propuestas** para comparar con la pantalla de ahora: no
+tienen links desde la app, Google no las indexa y arriba dicen "PRUEBA ESTÉTICA". No reemplazan a ninguna pantalla
+hasta que se decida. Ojo: no piden sesión de administrador, así que las abre cualquiera que sepa la dirección.
+
+| Dirección | Qué es | Cómo se llega | Lleva a | Necesita | IA que usa |
+|---|---|---|---|---|---|
+| `/crear/comparar` | **El comparador:** la pantalla de ahora y la propuesta lado a lado, en tamaño compu o celular. Se elige la pantalla (Desbloqueá tu marca, Lo que viene, Ingresar, BranderIA, Planes y la espera de la IA). **"Usar marca de ejemplo"** carga Pizca (`comparar/pizca.json`) en la pestaña, para ver las pantallas con una marca armada sin gastar IA | Escribiendo la dirección | Las dos versiones de cada pantalla, adentro del comparador | Nada (con Pizca) o la marca de la pestaña | Ninguna |
+| `/crear/comparar/carga` | La espera de "Estamos armando tu marca": `?v=ahora` como es hoy, `?v=nueva` con la B de tarjetas. La espera se simula con botones | Desde el comparador ("Espera de la IA") | — | Nada | Ninguna |
+| `/crear/desbloquear/nueva` | Propuesta de **Desbloqueá tu marca**. Mismo cobro que `/crear/desbloquear` (mientras sea de mentira, "Comprar mi marca" desactivado) | Desde el comparador | Igual que `/crear/desbloquear` | La marca de la pestaña o Pizca | Ninguna |
+| `/crear/desbloquear/comparar` | Dirección vieja: lleva a `/crear/comparar?p=desbloquear` | — | `/crear/comparar` | — | Ninguna |
+| `/crear/planes/nueva` | Propuesta de **Planes**: el moodboard al lado del título, cada plan con lo que te llevás (con la marca de la pestaña) y "Qué pasa cuando te suscribís" por pasos | Desde el comparador | Igual que `/crear/planes` | La marca de la pestaña o Pizca | Ninguna |
+| `/crear/proximamente/nueva` | Propuesta de **Lo que viene**: mosaico en vez de tarjetas iguales, una miniatura en cada tarjeta y "Tu marca, andando" con piezas reales de la marca (las de Pizca solo con "Usar marca de ejemplo") | Desde el comparador | Igual que `/crear/proximamente` | La marca de la pestaña o Pizca | Ninguna |
+| `/crear/branderia/nueva` | Propuesta de **Tus productos (BranderIA)** | Desde el comparador | Igual que `/crear/branderia` | La marca (paso 2) | **Sí, la misma que `/crear/branderia`:** `/api/branderia/sugerir` y `/api/branderia`. Abrirla gasta IA |
+| `/ingresar/nueva` | Propuesta de **Ingresar**: el mismo formulario, con el moodboard de la portada detrás | Desde el comparador | Igual que `/ingresar` | Supabase Auth | Ninguna |
+
+**También cambiaron pantallas que ya existían** (con `prueba-estetica`): todas las esperas de la IA muestran la B
+de tarjetas (`components/b-de-tarjetas.tsx`), y hay retoques de estética en la entrevista, la marca (nombres,
+otra paleta, otros logos), el feed, BranderIA y la web del cliente. Lo que hace cada una no cambió.
+
 ## Los límites de la beta abierta
 
 - **Prueba gratis por navegador:** cada navegador puede hacer el recorrido completo una vez, con algunas vueltas

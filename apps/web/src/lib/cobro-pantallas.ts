@@ -2,7 +2,8 @@
 // pantalla: cada función le pide a una ruta de /api/cobros, que lee la cuenta de quien entró (lib/pagos/cuenta.ts).
 // Nada de esto le cree al navegador: "pagada" lo escribe el aviso verificado de Mercado Pago o el servidor después
 // de preguntarle a Mercado Pago. Los datos de ejemplo de abajo quedan solo para /crear/muestra-cobro, que con
-// COBRO_DE_MENTIRA en false ya no se muestra.
+// COBRO_DE_MENTIRA en false ya no se muestra. Mientras COBRO_DE_MENTIRA sea true, estadoDeLaMarca() devuelve el estado
+// simulado en la muestra y "Comprar mi marca" queda desactivado.
 //
 // Las pantallas (components/cobro/) reciben estos datos por props: "Mi cuenta" de Eze llama a estas funciones y
 // les pasa el resultado. Los casos son los de equipo/pruebas-cobro.md (rama panel-cobros, de Rodrigo).
@@ -15,8 +16,12 @@
 //   components/cobro/suscripcion    → miSuscripcion, darDeBaja, cambiarTarjeta
 //   components/cobro/facturas       → misFacturas
 
-/** true mientras estas funciones sean de mentira. Con el cobro conectado, false. */
-export const COBRO_DE_MENTIRA = false;
+/**
+ * true mientras estas funciones sean de mentira. Con el cobro conectado, false.
+ * Vuelve a true en beta-integracion (diciembre): en Vercel todavía no están las claves de Mercado Pago, y con false
+ * "Comprar mi marca" daría error y todos verían su logo con marca de agua. Se pone en false cuando estén las claves.
+ */
+export const COBRO_DE_MENTIRA = true;
 
 /**
  * true mientras los socios no cierren qué incluye cada mes de "Tu marca andando" (B1): cuántos posteos,
@@ -161,6 +166,11 @@ export async function precioDeLaMarca(): Promise<Precio> {
  * Lo dice Supabase, atado a la cuenta y a la marca abierta en esta pestaña, nunca el navegador.
  */
 export async function estadoDeLaMarca(): Promise<EstadoDeLaMarca> {
+  // Mientras sea de mentira, el estado que simuló el equipo en /crear/muestra-cobro (como en main)
+  if (COBRO_DE_MENTIRA) {
+    const estado = leerSimulado() ?? "sin-pagar";
+    return { estado, desbloqueada: estado === "pagada", devueltaEl: estado === "devuelta" ? EJEMPLO_FECHAS.devuelta : undefined };
+  }
   const marca = marcaAbierta();
   return pedir<EstadoDeLaMarca>(`/api/cobros/marca${marca ? `?marca=${encodeURIComponent(marca)}` : ""}`).catch(
     // Sin cuenta o sin respuesta: bloqueada (nunca se desbloquea por las dudas)
