@@ -71,6 +71,13 @@ socios. Organigrama acordado el 4/12:
 Las reglas que valen para todos (qué no se hace nunca, cómo se marca cada punto, a quién se le pide qué y el
 formato de los reportes) están en [`agentes/reglas-comunes.md`](agentes/reglas-comunes.md).
 
+**Cómo les llegan los pedidos a los socios:** como issues de GitHub asignados a cada uno, que GitHub avisa por
+mail. Se ven todos en
+https://github.com/ezegarcia-crypto/build101/issues?q=is%3Aissue+is%3Aopen+label%3Apedido-auditoria. Cada pedido
+dice qué hacer, por qué, para cuándo (`urgencia: hoy` o `urgencia: esta semana`) y cómo se va a comprobar. Para
+responder: comentar qué se hizo (**nunca** contraseñas ni claves) y cerrarlo. Si no te toca, comentalo y dejalo
+abierto. La reunión siguiente comprueba lo cerrado y sigue lo abierto.
+
 **Cómo se corre una reunión:** en una conversación nueva de Claude Code, parado en la rama `auditorias`, escribir
 `/reunion-auditoria semanal` (o `diaria`, `mensual`, `extraordinaria <motivo>`). El coordinador convoca a los
 auditores, cruza lo que encontraron, lo pasa por el abogado del diablo y deja el informe en `informes/`.
@@ -90,7 +97,8 @@ la sesión guardada en claude.ai/code. Antes de programarlas (paso 5) hace falta
 
 1. ✅ Organigrama y reparto de pedidos (4/12).
 2. ✅ Los agentes escritos en `.claude/` (4/12).
-3. ⬜ Canal de pedidos a los socios (issues de GitHub con etiquetas) y prueba con un pedido.
+3. ✅ Canal de pedidos a los socios (4/12): issues de GitHub con la etiqueta `pedido-auditoria`, creados por el
+   coordinador con [`agentes/pedido.sh`](agentes/pedido.sh). Probado con el pedido de prueba #5.
 4. ⬜ Primera reunión semanal corrida a mano y revisión del informe.
 5. ⬜ Reuniones programadas en la nube (lunes y diaria de la beta).
 6. ⬜ Informes y pedidos abiertos en el tablero.

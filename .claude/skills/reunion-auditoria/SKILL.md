@@ -27,7 +27,9 @@ el abogado es `abogado-del-diablo`. Se convocan con la herramienta Agent y ese `
 ## Paso 1 · Preparar el orden del día
 
 1. `git switch auditorias && git pull` y `git fetch origin main`.
-2. Leé el último informe de `equipo/auditorias/informes/` (si hay): pedidos abiertos y conclusiones anteriores.
+2. Leé el último informe de `equipo/auditorias/informes/` (si hay) y corré
+   `equipo/auditorias/agentes/pedido.sh listar <fecha del último informe>`: pedidos abiertos, cerrados desde
+   entonces y lo que respondieron los socios.
 3. Mirá qué entró a `main` desde esa fecha: `git log origin/main --since=<fecha> --stat`. Con la tabla de
    disparadores del README, anotá qué líneas tuvieron cambios.
 4. Con el calendario del README, anotá qué líneas **tocan** hoy y cuáles están **atrasadas**.
@@ -97,9 +99,18 @@ Después, en `equipo/auditorias/README.md`, sumá un renglón por línea revisad
 
 ## Paso 6 · Pedidos de acción y cierre
 
-1. **Canal de pedidos:** todavía no está armado (es el paso 3 del plan). Hasta entonces los pedidos viven solo en
-   el informe; no crees issues ni mandes mensajes.
-2. Commit en la rama `auditorias` (nunca en `main`) con un mensaje que diga el tipo de reunión, la fecha y el
-   semáforo, y `git push`.
-3. Respondé con: el link al informe, el semáforo y la sección "Para los socios, en 30 segundos". Si hubo algún
-   🔴, ponelo primero.
+1. Commit del informe en la rama `auditorias` (nunca en `main`) con un mensaje que diga el tipo de reunión, la
+   fecha y el semáforo, y `git push`. Va primero para que los pedidos puedan enlazar al informe.
+2. **Pedidos:** por cada pedido 🔴 o 🟡 del informe, corré `equipo/auditorias/agentes/pedido.sh crear` (las
+   opciones están al principio del script) con `--informe` apuntando al archivo del informe. El script no
+   duplica: si ya hay uno abierto con el mismo título, le suma un comentario. Usá títulos cortos y estables (el
+   mismo problema, el mismo título) para que eso funcione.
+3. Para los pedidos anteriores que se comprobaron como hechos, no hace falta nada (ya están cerrados). Para los
+   cerrados que **no** se pudieron comprobar, dejá un comentario en el issue (`gh issue comment`) diciendo qué
+   falta para comprobarlos.
+4. Anotá en el informe el número de issue de cada pedido (`#123`), hacé un commit chico con eso y `git push`.
+5. Respondé con: el link al informe, el semáforo, la sección "Para los socios, en 30 segundos" y los links de los
+   pedidos creados. Si hubo algún 🔴, ponelo primero.
+
+Si `gh` no tiene sesión iniciada o no puede crear issues (por ejemplo en la nube), no frenes la reunión: dejá los
+pedidos en el informe, marcados "sin crear", y decilo en la respuesta.

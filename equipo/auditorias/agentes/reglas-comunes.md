@@ -54,6 +54,22 @@ importa es lo que pasa en https://app.brandiamos.com, no lo que dice el código.
 
 Urgencia: 🔴 **hoy**, 🟡 **esta semana**, 🟢 **solo informativo** (queda en el informe, sin pedido).
 
+## El canal de pedidos
+
+Los pedidos son **issues de GitHub** en `ezegarcia-crypto/build101`, con la etiqueta `pedido-auditoria`, una de
+urgencia (`urgencia: hoy` o `urgencia: esta semana`), una de línea (`linea: cobros`, etc.) y, si deciden los tres,
+`decision-socios`. GitHub le avisa por mail al socio asignado. El socio comenta lo que hizo y lo cierra.
+
+- **Solo el Coordinador crea pedidos**, al final de la reunión, con `equipo/auditorias/agentes/pedido.sh crear`.
+  Los auditores y el abogado del diablo los **proponen** en su reporte.
+- Antes de proponer un pedido, revisá si ya hay uno abierto igual (`pedido.sh listar`): no se duplica, se sigue.
+- Los 🟢 informativos no se piden: quedan en el informe.
+- Un pedido cerrado no es un pedido hecho hasta que la reunión siguiente lo comprueba con su "Cómo sabemos que
+  quedó hecho". Si no se puede comprobar, se comenta en el issue y queda en el informe como "cerrado sin
+  comprobar".
+- En un pedido nunca va una contraseña, clave o token, ni se le pide a un socio que la pegue. Tampoco se escribe
+  `@usuario` en el texto: el aviso lo manda GitHub al asignar.
+
 ## Formato del reporte de un auditor
 
 Cada auditor devuelve **exactamente** estas secciones, en español rioplatense y sin jerga (si usa un término
