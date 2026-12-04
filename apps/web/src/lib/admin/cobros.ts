@@ -1,11 +1,14 @@
 import { COBROS_EJEMPLO, COSTO_IA_EJEMPLO, FACTURAS_EJEMPLO, SUSCRIPCIONES_EJEMPLO } from "@/lib/admin/cobros-ejemplo";
+import { supabaseServicio } from "@/lib/supabase/servicio";
 
 // Lo que muestra el panel de cobros (/admin/cobros). Los tipos copian las tablas de Eze (apps/web/supabase/cuentas.sql,
 // rama claude/cuentas-y-cobros): `suscripciones` y `cobros` (se llama así porque `pagos` ya es el registro de gastos
 // del equipo de /costos). Lo marcado "A CONFIRMAR CON EZE" todavía no existe en la base: las facturas (C5), sus
 // reintentos y el costo de IA de cada cuenta.
 //
-// Hoy lee los datos de ejemplo (lib/admin/cobros-ejemplo.ts). Cuando estén las tablas, solo cambia leerPanelCobros().
+// Lee las tablas de verdad con la clave de servicio. Solo en la compu sin base conectada muestra los datos de
+// ejemplo (lib/admin/cobros-ejemplo.ts). Las facturas y el costo de IA por cuenta todavía no están en la base: hasta
+// que haya proveedor de facturas electrónicas, cada cobro aprobado figura como "Factura pendiente".
 
 export type Plan = "marca" | "mensual" | "branderia";
 
@@ -83,12 +86,50 @@ export function estadoCobro(estado: string) {
   return ESTADOS_COBRO[estado] ?? { texto: estado, tipo: "espera" as const };
 }
 
+const LIMITE = 1000;
+
 export async function leerPanelCobros(): Promise<PanelCobros> {
+  const s = supabaseServicio();
+  if (!s) {
+    return {
+      origen: "ejemplo",
+      suscripciones: SUSCRIPCIONES_EJEMPLO,
+      cobros: COBROS_EJEMPLO,
+      facturas: FACTURAS_EJEMPLO,
+      costoIA: COSTO_IA_EJEMPLO,
+    };
+  }
+
+  const [sus, cob] = await Promise.all([
+    s
+      .from("suscripciones")
+      .select("id, usuario, plan, creado, actualizado, estado, proveedor, proveedor_id, hasta, prueba, nota")
+      .order("creado", { ascending: false })
+      .limit(LIMITE),
+    s
+      .from("cobros")
+      .select("id, creado, usuario, suscripcion, proveedor, proveedor_id, estado, monto, moneda, prueba")
+      .order("creado", { ascending: false })
+      .limit(LIMITE),
+  ]);
+  if (sus.error) throw new Error(`No se pudieron leer las suscripciones: ${sus.error.message}`);
+  if (cob.error) throw new Error(`No se pudieron leer los cobros: ${cob.error.message}`);
+
+  // El mail de cada cuenta sale de `perfiles`
+  const usuarios = [...new Set([...sus.data, ...cob.data].map((f) => f.usuario).filter((u): u is string => !!u))];
+  const mailDe = new Map<string, string | null>();
+  for (let i = 0; i < usuarios.length; i += 200) {
+    const { data, error } = await s.from("perfiles").select("id, mail").in("id", usuarios.slice(i, i + 200));
+    if (error) throw new Error(`No se pudieron leer los mails de las cuentas: ${error.message}`);
+    for (const p of data) mailDe.set(p.id, p.mail);
+  }
+  const mail = (u: string | null) => (u ? (mailDe.get(u) ?? null) : null);
+
   return {
-    origen: "ejemplo",
-    suscripciones: SUSCRIPCIONES_EJEMPLO,
-    cobros: COBROS_EJEMPLO,
-    facturas: FACTURAS_EJEMPLO,
-    costoIA: COSTO_IA_EJEMPLO,
+    origen: "base",
+    suscripciones: sus.data.map((f) => ({ ...f, mail: mail(f.usuario) }) as Suscripcion),
+    cobros: cob.data.map((f) => ({ ...f, monto: f.monto === null ? null : Number(f.monto), mail: mail(f.usuario) }) as Cobro),
+    facturas: [],
+    costoIA: {},
   };
 }

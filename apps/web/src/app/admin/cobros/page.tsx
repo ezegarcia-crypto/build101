@@ -12,7 +12,7 @@ import {
 
 // Panel de cobros del equipo (C6 del plan de la beta): cada pago, las suscripciones activas y dadas de baja, los
 // cobros fallidos, las facturas emitidas y pendientes con sus reintentos, y lo que costó la IA de cada cliente.
-// Solo para administradores (proxy.ts). Hoy muestra datos de ejemplo (lib/admin/cobros-ejemplo.ts) y lo avisa.
+// Solo para administradores (proxy.ts). Lee las tablas de verdad; sin base conectada, datos de ejemplo y lo avisa.
 
 export const metadata: Metadata = {
   title: "Cobros · BrandIA",
@@ -99,7 +99,28 @@ const ESTADOS_SUSCRIPCION: { estado: Suscripcion["estado"]; titulo: string; tipo
 ];
 
 export default async function Cobros() {
-  const panel = await leerPanelCobros();
+  let panel: Awaited<ReturnType<typeof leerPanelCobros>>;
+  try {
+    panel = await leerPanelCobros();
+  } catch (e) {
+    // Si la base no responde (por ejemplo, Supabase pausado), un aviso en vez de la página de error
+    console.error("[admin/cobros]", e);
+    return (
+      <main className="mx-auto flex w-full min-w-0 max-w-[1080px] flex-col gap-6 px-4 py-12 sm:py-16">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="label">BrandIA · solo para el equipo</p>
+          <SesionAdmin />
+        </div>
+        <h1 className="display max-w-3xl text-balance">
+          Lo que <Clave>cobramos.</Clave>
+        </h1>
+        <Vacio texto="No se pudo leer la base de datos. Si Supabase está pausado, hay que reactivarlo; si no, probá de nuevo en un rato." />
+        <p>
+          <a href="/admin/cobros">Probar de nuevo</a>
+        </p>
+      </main>
+    );
+  }
   const { cobros, suscripciones, facturas, costoIA } = panel;
 
   const susPorId = new Map(suscripciones.map((x) => [x.id, x]));
@@ -111,7 +132,7 @@ export default async function Cobros() {
   const devueltos = reales.filter((c) => estadoCobro(c.estado).tipo === "devuelto");
   const fallidos = reales.filter((c) => estadoCobro(c.estado).tipo === "mal");
   const esperando = reales.filter((c) => estadoCobro(c.estado).tipo === "espera");
-  const sinFactura = cobros.filter((c) => c.estado === "approved" && facturaDe.get(c.id)?.estado !== "emitida");
+  const sinFactura = reales.filter((c) => c.estado === "approved" && facturaDe.get(c.id)?.estado !== "emitida");
   const mensualesActivas = suscripciones.filter((x) => x.plan === "mensual" && x.estado === "activa" && !x.prueba);
   const pagas = mensualesActivas.filter((x) => x.proveedor === "mercadopago");
 
@@ -149,10 +170,15 @@ export default async function Cobros() {
           Cada pago que avisa Mercado Pago, las suscripciones, las facturas y lo que costó la IA de cada cliente. Los
           cobros en modo prueba se ven, pero no se suman. <a href="/admin/cobros">Actualizar</a>
         </p>
-        {panel.origen === "ejemplo" && (
+        {panel.origen === "ejemplo" ? (
           <p role="note" className="rounded-[14px] border border-dashed px-5 py-4 text-[0.9375rem]">
-            <strong>Datos de ejemplo, inventados.</strong> Todavía no están conectadas las tablas de cobros. Las
-            facturas, sus reintentos y el costo de IA por cliente están a confirmar con Eze.
+            <strong>Datos de ejemplo, inventados.</strong> Esta compu no tiene la base conectada. Las facturas, sus
+            reintentos y el costo de IA por cliente están a confirmar con Eze.
+          </p>
+        ) : (
+          <p role="note" className="rounded-[14px] border border-dashed px-5 py-4 text-[0.9375rem]">
+            <strong>Facturas en construcción.</strong> Todavía no hay proveedor de facturas electrónicas: cada pago
+            aprobado figura como &ldquo;Factura pendiente&rdquo;. El costo de IA por cliente también está por conectar.
           </p>
         )}
       </header>
@@ -294,23 +320,27 @@ export default async function Cobros() {
         titulo={<>Cada <Clave>cliente</Clave></>}
         bajada="Lo que pagó (sin lo devuelto) y lo que costó su IA. El cobro es en pesos y la IA se paga en dólares."
       >
-        <ul className="flex flex-col divide-y rounded-[14px] border bg-card">
-          {clientes.map((c) => (
-            <li key={c.usuario} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-4">
-              <div className="min-w-0">
-                <p className="break-words font-semibold">{c.mail}</p>
-                <p className="text-sm text-muted-foreground">
-                  {c.planes}
-                  {c.piloto && " · piloto"}
-                  {c.prueba && " · modo prueba"}
+        {clientes.length === 0 ? (
+          <Vacio texto="Todavía no hay clientes." />
+        ) : (
+          <ul className="flex flex-col divide-y rounded-[14px] border bg-card">
+            {clientes.map((c) => (
+              <li key={c.usuario} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-4">
+                <div className="min-w-0">
+                  <p className="break-words font-semibold">{c.mail}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {c.planes}
+                    {c.piloto && " · piloto"}
+                    {c.prueba && " · modo prueba"}
+                  </p>
+                </div>
+                <p className="text-sm tabular-nums">
+                  Pagó <strong>{plata(c.pagado, moneda)}</strong> · IA <strong>{usd(c.ia)}</strong>
                 </p>
-              </div>
-              <p className="text-sm tabular-nums">
-                Pagó <strong>{plata(c.pagado, moneda)}</strong> · IA <strong>{usd(c.ia)}</strong>
-              </p>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        )}
       </Seccion>
     </main>
   );
