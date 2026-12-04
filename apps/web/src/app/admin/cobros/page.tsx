@@ -12,7 +12,7 @@ import {
 
 // Panel de cobros del equipo (C6 del plan de la beta): cada pago, las suscripciones activas y dadas de baja, los
 // cobros fallidos, las facturas emitidas y pendientes con sus reintentos, y lo que costó la IA de cada cliente.
-// Solo para administradores (proxy.ts). Hoy muestra datos de ejemplo (lib/admin/cobros-ejemplo.ts) y lo avisa.
+// Solo para administradores (proxy.ts). Lee las tablas de verdad; sin base conectada, datos de ejemplo y lo avisa.
 
 export const metadata: Metadata = {
   title: "Cobros · BrandIA",
@@ -149,10 +149,15 @@ export default async function Cobros() {
           Cada pago que avisa Mercado Pago, las suscripciones, las facturas y lo que costó la IA de cada cliente. Los
           cobros en modo prueba se ven, pero no se suman. <a href="/admin/cobros">Actualizar</a>
         </p>
-        {panel.origen === "ejemplo" && (
+        {panel.origen === "ejemplo" ? (
           <p role="note" className="rounded-[14px] border border-dashed px-5 py-4 text-[0.9375rem]">
-            <strong>Datos de ejemplo, inventados.</strong> Todavía no están conectadas las tablas de cobros. Las
-            facturas, sus reintentos y el costo de IA por cliente están a confirmar con Eze.
+            <strong>Datos de ejemplo, inventados.</strong> Esta compu no tiene la base conectada. Las facturas, sus
+            reintentos y el costo de IA por cliente están a confirmar con Eze.
+          </p>
+        ) : (
+          <p role="note" className="rounded-[14px] border border-dashed px-5 py-4 text-[0.9375rem]">
+            <strong>Facturas en construcción.</strong> Todavía no hay proveedor de facturas electrónicas: cada pago
+            aprobado figura como &ldquo;Factura pendiente&rdquo;. El costo de IA por cliente también está por conectar.
           </p>
         )}
       </header>
