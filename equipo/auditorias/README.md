@@ -54,6 +54,36 @@ Además del calendario, toca una auditoría extra de la línea cuando entra a `m
 | `lib/ia/` (prompts, catálogos, modelos) | Calidad de la IA y Costos de la IA |
 | `proxy.ts`, `app/admin`, `api/admin`, tablas de Supabase, librerías nuevas | Seguridad y accesos |
 
+## Equipo de agentes
+
+Las auditorías las hace un equipo de agentes de Claude que se reúne según el calendario y les pide acciones a los
+socios. Organigrama acordado el 4/12:
+
+| Agente | Archivo | Líneas | Le pide a |
+|---|---|---|---|
+| **Coordinador** | [`.claude/skills/reunion-auditoria/SKILL.md`](../../.claude/skills/reunion-auditoria/SKILL.md) | Ninguna: convoca, cruza y escribe el informe | Según el tema |
+| Auditor de **Dinero** | [`.claude/agents/auditor-dinero.md`](../../.claude/agents/auditor-dinero.md) | Cobros, Costos de la IA, Contable | Eze |
+| Auditor de **Producto** | [`.claude/agents/auditor-producto.md`](../../.claude/agents/auditor-producto.md) | Funcionamiento, Calidad de la IA | Rodrigo y Eze |
+| Auditor de **Mercado** | [`.claude/agents/auditor-mercado.md`](../../.claude/agents/auditor-mercado.md) | Comercial, Atención al cliente, BranderIA | Juan Pedro |
+| Auditor de **Cumplimiento** | [`.claude/agents/auditor-cumplimiento.md`](../../.claude/agents/auditor-cumplimiento.md) | Legal, Seguridad y accesos, Proveedores | Rodrigo y Eze |
+| **Abogado del diablo** | [`.claude/agents/abogado-del-diablo.md`](../../.claude/agents/abogado-del-diablo.md) | Ninguna: discute las conclusiones | Nadie |
+
+Las reglas que valen para todos (qué no se hace nunca, cómo se marca cada punto, a quién se le pide qué y el
+formato de los reportes) están en [`agentes/reglas-comunes.md`](agentes/reglas-comunes.md).
+
+**Cómo se corre una reunión:** en una conversación nueva de Claude Code, parado en la rama `auditorias`, escribir
+`/reunion-auditoria semanal` (o `diaria`, `mensual`, `extraordinaria <motivo>`). El coordinador convoca a los
+auditores, cruza lo que encontraron, lo pasa por el abogado del diablo y deja el informe en `informes/`.
+
+**Avance del plan:**
+
+1. ✅ Organigrama y reparto de pedidos (4/12).
+2. ✅ Los agentes escritos en `.claude/` (4/12).
+3. ⬜ Canal de pedidos a los socios (issues de GitHub con etiquetas) y prueba con un pedido.
+4. ⬜ Primera reunión semanal corrida a mano y revisión del informe.
+5. ⬜ Reuniones programadas en la nube (lunes y diaria de la beta).
+6. ⬜ Informes y pedidos abiertos en el tablero.
+
 ## Tablero de auditorías
 
 El panel para revisar las auditorías es https://claude.ai/artifact/G9brYHyHBQxyFujo3WJxkj (su código está en
