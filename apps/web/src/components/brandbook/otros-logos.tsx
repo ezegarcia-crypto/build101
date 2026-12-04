@@ -3,7 +3,9 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 
-import { Armando } from "@/components/entrevista/armando";
+import { Armando, useEspera } from "@/components/entrevista/armando";
+import { CIERRE } from "@/components/entrevista/b-de-tarjetas";
+
 
 // Otros logos (POST /api/logo con lo que la persona ya opinó): se suman a los que había, en la línea de los
 // marcados con ♥ y con lo que pida en palabras. Va dentro de la sección Logo del brandbook, con los colores de
@@ -24,6 +26,7 @@ export function OtrosLogos({
 }) {
   const [pedido, setPedido] = useState("");
   const [iniciales, setIniciales] = useState(false);
+  const espera = useEspera(pidiendo, CIERRE.chica);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -80,9 +83,9 @@ export function OtrosLogos({
           {pidiendo ? "Dibujando…" : iniciales ? "Logos con las iniciales" : "Otros logos"}
         </button>
       </form>
-      {pidiendo && (
+      {espera.mostrar && (
         <div className="mt-4 rounded-[10px] bg-background p-4 text-foreground">
-          <Armando que="logos" />
+          <Armando que="logos" listo={espera.listo} />
         </div>
       )}
       {error && !pidiendo && (

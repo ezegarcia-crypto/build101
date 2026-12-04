@@ -15,7 +15,8 @@ import {
   logoDeMarca,
   type MarcaGuardada,
 } from "@/components/brandbook/identidad";
-import { Armando } from "@/components/entrevista/armando";
+import { Armando, useEspera, usePaletaDeLaPestana } from "@/components/entrevista/armando";
+import { BDeTarjetas, CIERRE } from "@/components/entrevista/b-de-tarjetas";
 import s from "@/components/entrevista/entrevista.module.css";
 import { CLAVE_FICHA } from "@/components/entrevista/ficha";
 import { TextoIA } from "@/components/entrevista/texto-ia";
@@ -117,24 +118,39 @@ const textoDe = (m: UIMessage) =>
     .map((p) => p.text)
     .join("");
 
-/** Mientras la IA trabaja en la web: la B modular de Armando con frases propias de este paso */
-function ArmandoWeb({ frases = FRASES_WEB }: { frases?: string[] }) {
+/** Mientras la IA trabaja en la web: la B de tarjetas de Armando con frases propias de este paso */
+function ArmandoWeb({
+  frases = FRASES_WEB,
+  grande = false,
+  listo = false,
+}: {
+  frases?: string[];
+  grande?: boolean;
+  /** La IA terminó: la B se encastra */
+  listo?: boolean;
+}) {
+  const paleta = usePaletaDeLaPestana();
   const [i, setI] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setI((n) => (n + 1) % frases.length), 2400);
     return () => clearInterval(t);
   }, [frases]);
   return (
-    <div className="flex items-center gap-3 text-sm text-muted-foreground" role="status" aria-live="polite">
-      <svg viewBox="0 0 62 76" className="h-7 w-auto shrink-0" aria-hidden="true">
-        <g transform="translate(-10,-12)">
-          <path className={s.piezaArriba} fill="var(--foreground)" d="M10,12 H38.5 A17.5,17.5 0 0 1 38.5,47 H36 V59 H20 V47 H10 Z" />
-          <path className={s.piezaAbajo} fill="var(--naranja)" d="M10,53 H18 V61 H38 V53 H54.5 A17.5,17.5 0 0 1 54.5,88 H10 Z" />
-        </g>
-      </svg>
-      <span key={i} className={s.progreso}>
-        {frases[i]}
-      </span>
+    <div
+      className={
+        grande
+          ? "flex flex-col items-start gap-6 text-sm text-muted-foreground"
+          : "flex items-center gap-3 text-sm text-muted-foreground"
+      }
+      role="status"
+      aria-live="polite"
+    >
+      <BDeTarjetas chica={!grande} paleta={paleta} listo={listo} className={grande ? "w-[min(46vw,190px)]" : undefined} />
+      {!listo && (
+        <span key={i} className={s.progreso}>
+          {frases[i]}
+        </span>
+      )}
     </div>
   );
 }
@@ -230,6 +246,7 @@ function EntrevistaWeb({ marca, onFicha, onReiniciar }: { marca: MarcaWeb; onFic
     ultimo.parts.some((p) => p.type === "tool-terminar_entrevista_web" && "state" in p && p.state === "input-streaming");
   const cargando =
     !ficha && (status === "submitted" || cerrando || (status === "streaming" && ultimo?.role === "assistant" && !textoDe(ultimo)));
+  const espera = useEspera(cargando, CIERRE.chica);
 
   useEffect(() => {
     if (ficha) onFicha(ficha);
@@ -261,9 +278,9 @@ function EntrevistaWeb({ marca, onFicha, onReiniciar }: { marca: MarcaWeb; onFic
               </Burbuja>
             );
           })}
-          {cargando && (
+          {espera.mostrar && (
             <div className={`${s.entra} self-start px-1 py-2`}>
-              <Armando que={cerrando ? "ficha" : "pregunta"} />
+              <Armando que={cerrando ? "ficha" : "pregunta"} listo={espera.listo} />
             </div>
           )}
           {error && !ocupado && (
@@ -321,6 +338,7 @@ function WebLista({
 }) {
   const [celular, setCelular] = useState(true);
   const [ocupado, setOcupado] = useState(false);
+  const esperaCambio = useEspera(ocupado, CIERRE.chica);
   const [error, setError] = useState<string | null>(null);
   const charla = useRef<HTMLDivElement>(null);
   const { web, ficha_web } = guardada;
@@ -427,9 +445,9 @@ function WebLista({
                   {m.texto}
                 </Burbuja>
               ))}
-              {ocupado && (
+              {esperaCambio.mostrar && (
                 <div className="self-start px-1 py-1">
-                  <ArmandoWeb frases={FRASES_CAMBIO} />
+                  <ArmandoWeb frases={FRASES_CAMBIO} listo={esperaCambio.listo} />
                 </div>
               )}
               {error && !ocupado && <p className="text-sm text-accent-text">{error}</p>}
@@ -510,6 +528,9 @@ export function WebCliente() {
     setEstado({ tipo: "entrevista" });
   }, []);
 
+  // Al terminar de armar la web, la B se encastra antes de mostrarla
+  const esperaWeb = useEspera(estado.tipo === "armando", CIERRE.grande);
+
   const identidadWeb = useMemo<IdentidadConLogo | null>(
     () => identidad && { ...identidad, logo: { ...identidad.logo, imagen: logoImagen } },
     [identidad, logoImagen],
@@ -544,14 +565,14 @@ export function WebCliente() {
     return <EntrevistaWeb key={vuelta} marca={marca} onFicha={armar} onReiniciar={reiniciar} />;
   }
 
-  if (estado.tipo === "armando") {
+  if (estado.tipo === "armando" || esperaWeb.listo) {
     return (
       <main className="mx-auto flex w-full max-w-[720px] flex-col justify-center gap-6 px-4 py-12">
         <Encabezado />
         <h1 className={`${s.seCocina} display text-[clamp(2.2rem,7vw,3.4rem)]`}>
           Armando la web de <span className={s.it}>{identidad.nombre}</span>.
         </h1>
-        <ArmandoWeb />
+        <ArmandoWeb grande listo={esperaWeb.listo} />
       </main>
     );
   }

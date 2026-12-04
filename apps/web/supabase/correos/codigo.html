@@ -1,0 +1,68 @@
+<!--
+  El correo con el código para entrar a BrandIA (apps/web/src/app/ingresar).
+  Va en Supabase → Authentication → Emails → Templates, en DOS plantillas, con el mismo cuerpo:
+    · "Magic link or OTP": quien ya tiene cuenta (y los pilotos que da el equipo desde /pilotos).
+      Asunto: Tu código para entrar a BrandIA
+    · "Confirm sign up": quien entra por primera vez.
+      Asunto: Tu código para empezar en BrandIA
+  {{ .Token }} es el código y {{ .ConfirmationURL }} el enlace para entrar sin escribirlo. Solo se pueden editar con el
+  correo propio (SMTP) conectado. Colores y letras: brandia/marca/tokens.css (los correos no cargan fuentes: van las de
+  respaldo). Si se cambia acá, hay que volver a pegarlo en Supabase.
+-->
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light only" />
+    <title>Tu código para entrar a BrandIA</title>
+  </head>
+  <body style="margin:0;padding:0;background:#EDECE8;">
+    <div style="display:none;max-height:0;overflow:hidden;">Tu código es {{ .Token }}. Escribilo en BrandIA para entrar.</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EDECE8;">
+      <tr>
+        <td align="center" style="padding:32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
+            <tr>
+              <td style="padding:0 4px 20px;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:700;color:#1E1E1C;">
+                Brand<span style="color:#FF5C1A;">IA</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="background:#FFFFFF;border:1px solid rgba(30,30,28,.12);border-radius:14px;padding:32px 28px;">
+                <p style="margin:0 0 8px;font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#5C5A54;">
+                  Tu código para entrar
+                </p>
+                <p style="margin:0 0 24px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.25;color:#1E1E1C;">
+                  Escribilo en la pantalla de BrandIA.
+                </p>
+                <p style="margin:0 0 24px;padding:18px 0;text-align:center;background:#EDECE8;border-radius:10px;font-family:'Courier New',Courier,monospace;font-size:36px;font-weight:700;letter-spacing:.3em;color:#1E1E1C;">
+                  {{ .Token }}
+                </p>
+                <p style="margin:0 0 20px;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#5C5A54;">
+                  Vence en una hora y sirve una sola vez. Si preferís, entrá directo con este botón, en el mismo
+                  navegador donde lo pediste:
+                </p>
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="background:#1E1E1C;border-radius:999px;">
+                      <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 22px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#EDECE8;text-decoration:none;">
+                        Entrar a BrandIA →
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:20px 4px 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#5C5A54;">
+                Si no pediste este código, ignorá este correo: nadie puede entrar sin él.<br />
+                BrandIA · Montevideo · <a href="https://app.brandiamos.com" style="color:#B23B0A;">app.brandiamos.com</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { bajar, slug, zip } from "@/components/brandbook/archivos";
 import { cargarFuentes, type IdentidadIA, type PropuestaLogo, svgSeguro } from "@/components/brandbook/identidad";
-import { Armando } from "@/components/entrevista/armando";
+import { Armando, useEspera } from "@/components/entrevista/armando";
+import { CIERRE } from "@/components/entrevista/b-de-tarjetas";
 import { type Colores, coloresDeMarca, componerPieza, type Imagenes, type Lienzo } from "@/lib/ia/contenidos/componer";
 import type { ItemPlan, Pieza, Plan } from "@/lib/ia/contenidos/esquemas";
 import { FORMATOS } from "@/lib/ia/contenidos/formatos";
@@ -424,8 +425,10 @@ function Progreso({ lote, plan, generando }: { lote: Lote; plan: Plan; generando
   const fallidas = Object.keys(lote.fallas).filter((k) => k.includes("/")).length;
   // Las piezas pesan la mitad y las imágenes la otra mitad (estimación para la barra)
   const avance = (listas / total) * 0.5 + (pedidas ? ((llegaron + fallidas) / pedidas) * 0.5 : 0);
+  // Al terminar el lote, la B chica se encastra antes de pasar al resumen
+  const espera = useEspera(generando, CIERRE.chica);
 
-  if (!generando) {
+  if (!espera.mostrar) {
     return (
       <p className={`${s.entra} text-sm text-muted-foreground`}>
         {total} piezas y {lote.fin?.imagenes ?? llegaron} imágenes
@@ -435,7 +438,7 @@ function Progreso({ lote, plan, generando }: { lote: Lote; plan: Plan; generando
   }
   return (
     <div className={`${s.entra} flex flex-col gap-3 rounded-[14px] border bg-card p-4`}>
-      <Armando que="feed" mensaje={lote.mensaje} />
+      <Armando que="feed" mensaje={lote.mensaje} listo={espera.listo} />
       <p className="text-sm text-muted-foreground tabular-nums">
         {listas} de {total} piezas · {llegaron} de {pedidas || "…"} imágenes
       </p>
@@ -460,6 +463,7 @@ function Pendientes({ lote, plan, kit, onCorregidas }: {
   // dato → lo que escribió la persona; null = "No va"
   const [respuestas, setRespuestas] = useState<Record<string, string | null>>({});
   const [aplicando, setAplicando] = useState(false);
+  const esperaAplicar = useEspera(aplicando, CIERRE.chica);
   const [aviso, setAviso] = useState("");
 
   const listas = datos.filter((d) => d in respuestas && (respuestas[d] === null || respuestas[d]!.trim()));
@@ -546,8 +550,8 @@ function Pendientes({ lote, plan, kit, onCorregidas }: {
             <Button onClick={aplicar} disabled={!listas.length || aplicando}>
               {aplicando ? "Aplicando tus datos…" : listas.length > 1 ? `Aplicar ${listas.length} datos` : "Aplicar a las piezas"}
             </Button>
-            {aplicando ? (
-              <Armando que="feed" mensaje="Reescribiendo las piezas con tus datos" />
+            {esperaAplicar.mostrar ? (
+              <Armando que="feed" mensaje="Reescribiendo las piezas con tus datos" listo={esperaAplicar.listo} />
             ) : (
               <span className="text-sm text-muted-foreground" role="status">
                 {aviso || "Lo que dejes vacío sigue marcado para después."}

@@ -18,8 +18,8 @@ import {
   svgConTamano,
   svgSeguro,
 } from "@/components/brandbook/identidad";
+import { BDeTarjetas } from "@/components/entrevista/b-de-tarjetas";
 import { CLAVE_FICHA } from "@/components/entrevista/ficha";
-import { LogoBranderia } from "@/components/logo-branderia";
 import { alternar, MeGusta } from "@/components/me-gusta";
 import { Pasos } from "@/components/pasos";
 import { MENSAJE_FRENO, puedoArrancarSolo } from "@/lib/freno";
@@ -187,7 +187,7 @@ export function Branderia() {
   const [otras, setOtras] = useState<Record<string, string[]>>({});
   const [gustan, setGustan] = useState<string[]>([]);
   /** La primera carga: hasta que están todas las fotos, la pantalla de carga */
-  const [inicio, setInicio] = useState<{ tipo: "cargando"; avance: Avance } | { tipo: "listo" } | { tipo: "error"; mensaje: string }>(
+  const [inicio, setInicio] = useState<{ tipo: "cargando"; avance: Avance; cerrando?: boolean } | { tipo: "listo" } | { tipo: "error"; mensaje: string }>(
     { tipo: "cargando", avance: { fase: "pensando", listas: 0, total: PRODUCTOS_SUGERIDOS } },
   );
   /** Una carga de productos nuevos, con la página ya a la vista */
@@ -307,7 +307,8 @@ export function Branderia() {
       if (senal?.aborted) return;
       setProductos(nuevos);
       guardarTodo(m);
-      setInicio({ tipo: "listo" });
+      // Antes de mostrarlos, la B de tarjetas se encastra y queda el logo: Carga avisa cuando terminó (alCerrar)
+      setInicio({ tipo: "cargando", avance: { fase: "fotos", listas: nuevos.length, total: nuevos.length }, cerrando: true });
     },
     [pedirProductos, sacarFotos, guardarTodo],
   );
@@ -350,6 +351,9 @@ export function Branderia() {
     arrancar(m, control.signal);
     return () => control.abort();
   }, [arrancar]);
+
+  // Antes de cualquier return: los hooks siempre en el mismo orden
+  const alCerrar = useCallback(() => setInicio({ tipo: "listo" }), []);
 
   if (marca === null) return <main className="min-h-0 overflow-y-auto" />;
 
@@ -461,7 +465,7 @@ export function Branderia() {
           </div>
         )}
 
-        {marca !== "sin-marca" && inicio.tipo === "cargando" && <Carga marca={marca} avance={inicio.avance} />}
+        {marca !== "sin-marca" && inicio.tipo === "cargando" && <Carga marca={marca} avance={inicio.avance} cerrando={!!inicio.cerrando} alCerrar={alCerrar} />}
 
         {marca !== "sin-marca" && inicio.tipo === "error" && (
           <div className={`${s.entra} flex min-h-[60svh] flex-col items-start justify-center`}>
@@ -722,7 +726,21 @@ const FRASES_FOTOS = [
 ];
 
 /** La pantalla de carga de BranderIA: el logo, la barra y en qué está, hasta que estén todas las fotos */
-function Carga({ marca, avance }: { marca: Marca; avance: Avance }) {
+function Carga({
+  marca,
+  avance,
+  cerrando,
+  alCerrar,
+}: {
+  marca: Marca;
+  avance: Avance;
+  /** La IA terminó: la B se encastra y, un momento después, se muestran los productos */
+  cerrando: boolean;
+  alCerrar: () => void;
+}) {
+  const terminar = useCallback(() => {
+    window.setTimeout(alCerrar, 700);
+  }, [alCerrar]);
   const [i, setI] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setI((n) => n + 1), 2600);
@@ -731,7 +749,7 @@ function Carga({ marca, avance }: { marca: Marca; avance: Avance }) {
   const rubro = marca.brief.marca.rubro?.trim();
   return (
     <div className={`${s.entra} mx-auto flex min-h-[64svh] max-w-[34rem] flex-col items-center justify-center text-center`}>
-      <LogoBranderia className="text-[44px]" />
+      <BDeTarjetas paleta={marca.identidad.paleta} listo={cerrando} alTerminar={terminar} className="w-[min(46vw,190px)]" />
       <h1 className={`${s.seCocina} display mt-10 text-[clamp(2rem,1.4rem+2vw,3rem)]`}>
         Armando <span className={s.it}>tus</span> productos.
       </h1>

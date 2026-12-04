@@ -1,8 +1,9 @@
-// ⚠️ DE MENTIRA. Lo que las pantallas de cobro le preguntan al cobro de verdad (rama de Eze: Mercado Pago, webhook y
-// Supabase). Hasta que Eze lo conecte, cada función devuelve datos de ejemplo, y las pantallas lo dicen con el cartel
-// "en construcción" mientras COBRO_DE_MENTIRA sea true. Para conectarlo: reemplazar el cuerpo de cada función por la
-// llamada real, dejando los mismos nombres y tipos, y poner COBRO_DE_MENTIRA en false. Nada más cambia en las
-// pantallas. Este archivo no se publica en main con datos de ejemplo.
+// Lo que las pantallas de cobro le preguntan al cobro de verdad (Mercado Pago, su aviso y Supabase). Corre en la
+// pantalla: cada función le pide a una ruta de /api/cobros, que lee la cuenta de quien entró (lib/pagos/cuenta.ts).
+// Nada de esto le cree al navegador: "pagada" lo escribe el aviso verificado de Mercado Pago o el servidor después
+// de preguntarle a Mercado Pago. Los datos de ejemplo de abajo quedan solo para /crear/muestra-cobro, que con
+// COBRO_DE_MENTIRA en false ya no se muestra. Mientras COBRO_DE_MENTIRA sea true, estadoDeLaMarca() devuelve el estado
+// simulado en la muestra y "Comprar mi marca" queda desactivado.
 //
 // Las pantallas (components/cobro/) reciben estos datos por props: "Mi cuenta" de Eze llama a estas funciones y
 // les pasa el resultado. Los casos son los de equipo/pruebas-cobro.md (rama panel-cobros, de Rodrigo).
@@ -15,7 +16,11 @@
 //   components/cobro/suscripcion    → miSuscripcion, darDeBaja, cambiarTarjeta
 //   components/cobro/facturas       → misFacturas
 
-/** true mientras estas funciones sean de mentira. Con el cobro conectado, false. */
+/**
+ * true mientras estas funciones sean de mentira. Con el cobro conectado, false.
+ * Vuelve a true en beta-integracion (diciembre): en Vercel todavía no están las claves de Mercado Pago, y con false
+ * "Comprar mi marca" daría error y todos verían su logo con marca de agua. Se pone en false cuando estén las claves.
+ */
 export const COBRO_DE_MENTIRA = true;
 
 /**
@@ -24,6 +29,41 @@ export const COBRO_DE_MENTIRA = true;
  * devuelva las cantidades del plan cerrado, aunque el cobro siga de mentira.
  */
 export const CANTIDADES_DE_EJEMPLO = true;
+
+// --- Cómo se habla con /api/cobros -------------------------------------------------------------------------
+
+/** El id de la marca abierta en esta pestaña, en la cuenta (lo deja lib/marcas-cuenta.ts al guardarla o abrirla). */
+function marcaAbierta() {
+  try {
+    return sessionStorage.getItem("brandia:cuenta-marca");
+  } catch {
+    return null;
+  }
+}
+
+/** A dónde ir para entrar a la cuenta y volver a la página de ahora. */
+const paraEntrar = () => `/ingresar?volver=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+
+async function pedir<T>(ruta: string, opciones?: RequestInit): Promise<T> {
+  const r = await fetch(ruta, { cache: "no-store", ...opciones });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d?.error ?? "No pudimos hablar con el cobro."), { cuenta: Boolean(d?.cuenta) });
+  return d as T;
+}
+
+/** Manda a pagar un plan. Sin cuenta, o con la marca sin guardar en la cuenta, lleva a entrar. */
+async function pagar(plan: "marca" | "mensual"): Promise<{ url: string }> {
+  try {
+    return await pedir<{ url: string }>("/api/cobros/suscribir", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ plan, marca: marcaAbierta() }),
+    });
+  } catch (e) {
+    if ((e as { cuenta?: boolean }).cuenta) return { url: paraEntrar() };
+    throw e;
+  }
+}
 
 // --- Tipos -----------------------------------------------------------------
 
@@ -118,72 +158,71 @@ export type Factura = {
 
 /** El precio del pago único de la marca ("Tu marca"). Sin precio cerrado, usd es null y no se muestra número. */
 export async function precioDeLaMarca(): Promise<Precio> {
-  return { usd: null, pesos: null };
+  return pedir<Precio>("/api/cobros/precio").catch(() => ({ usd: null, pesos: null }));
 }
 
 /**
  * El estado de la marca que la persona tiene abierta.
- * De verdad: lo dice Supabase, atado a la cuenta y a la marca, nunca el navegador.
- * De mentira: sin pagar, salvo que en esta pestaña se simule otro estado desde /crear/muestra-cobro.
+ * Lo dice Supabase, atado a la cuenta y a la marca abierta en esta pestaña, nunca el navegador.
  */
 export async function estadoDeLaMarca(): Promise<EstadoDeLaMarca> {
-  const estado = simulado();
-  return {
-    estado,
-    desbloqueada: estado === "pagada",
-    devueltaEl: estado === "devuelta" ? EJEMPLO_FECHAS.devuelta : undefined,
-  };
+  // Mientras sea de mentira, el estado que simuló el equipo en /crear/muestra-cobro (como en main)
+  if (COBRO_DE_MENTIRA) {
+    const estado = leerSimulado() ?? "sin-pagar";
+    return { estado, desbloqueada: estado === "pagada", devueltaEl: estado === "devuelta" ? EJEMPLO_FECHAS.devuelta : undefined };
+  }
+  const marca = marcaAbierta();
+  return pedir<EstadoDeLaMarca>(`/api/cobros/marca${marca ? `?marca=${encodeURIComponent(marca)}` : ""}`).catch(
+    // Sin cuenta o sin respuesta: bloqueada (nunca se desbloquea por las dudas)
+    () => ({ estado: "sin-pagar", desbloqueada: false }),
+  );
 }
 
 /**
  * Arranca el pago de la marca y devuelve a dónde mandar a la persona.
- * De verdad: crea la preferencia de Checkout Pro y devuelve su init_point. Mercado Pago la devuelve a
- * /crear/cuenta?pago=… (rama de Eze), donde va la pieza <ResultadoDelPago>.
- * De mentira: manda a la muestra del caso 01, sin cobrar.
+ * Crea la preferencia de Checkout Pro y devuelve su init_point. Mercado Pago la devuelve a /crear/cuenta?pago=…,
+ * donde va la pieza <ResultadoDelPago>. Si esa marca ya está pagada, no crea otro cobro: lleva a la cuenta (caso 05).
  */
 export async function pagarMarca(): Promise<{ url: string }> {
-  await esperar();
-  return { url: "/crear/muestra-cobro#caso-01" };
+  return pagar("marca");
 }
 
-/** Lo mismo para la suscripción: de verdad, el init_point de la suscripción de Mercado Pago. */
+/** Lo mismo para la suscripción: el init_point de la suscripción de Mercado Pago. */
 export async function pagarSuscripcion(): Promise<{ url: string }> {
-  await esperar();
-  return { url: "/crear/muestra-cobro#caso-08" };
+  return pagar("mensual");
 }
 
-/** Qué pasó con el pago `id` (el ?pago=… de la vuelta). De verdad: la fila del pago en Supabase. */
+/** Qué pasó con el pago `id` (el ?pago=… de la vuelta): la fila del pago en Supabase, confirmada con Mercado Pago. */
 export async function resultadoDelPago(id: string): Promise<ResultadoDelPago> {
-  void id;
-  return { resultado: "confirmando", plan: "marca" };
+  return pedir<ResultadoDelPago>(`/api/cobros/resultado?id=${encodeURIComponent(id)}`);
 }
 
 /** La suscripción de la cuenta. */
 export async function miSuscripcion(): Promise<Suscripcion> {
-  return EJEMPLO_SUSCRIPCION.activa;
+  return pedir<Suscripcion>("/api/cobros/suscripcion");
 }
 
 /**
  * Da de baja la suscripción (un clic más la confirmación).
- * De verdad: cancela la suscripción en Mercado Pago y guarda la baja. Devuelve hasta cuándo sigue andando.
+ * Cancela la suscripción en Mercado Pago y guarda la baja. Devuelve hasta cuándo sigue andando.
  */
 export async function darDeBaja(): Promise<{ activaHasta: string }> {
-  await esperar();
-  return { activaHasta: EJEMPLO_FECHAS.proximoCobro };
+  const { activaHasta } = await pedir<{ activaHasta: string | null }>("/api/cobros/cancelar", { method: "POST" });
+  if (!activaHasta) throw new Error("No había una suscripción para dar de baja.");
+  return { activaHasta };
 }
 
-/** Para cambiar la tarjeta cuando falló el cobro. De verdad: el link de Mercado Pago para actualizar el medio de pago. */
+/** Para cambiar la tarjeta cuando falló el cobro: las suscripciones de la cuenta de Mercado Pago de la persona. */
 export async function cambiarTarjeta(): Promise<{ url: string }> {
-  await esperar();
-  return { url: "/crear/muestra-cobro#caso-08" };
+  return pedir<{ url: string }>("/api/cobros/tarjeta", { method: "POST" });
 }
 
 /** Las facturas y notas de crédito de la cuenta, de la más nueva a la más vieja. */
 export async function misFacturas(): Promise<Factura[]> {
-  return EJEMPLO_FACTURAS;
+  return pedir<Factura[]>("/api/cobros/facturas");
 }
 
-// --- Datos de ejemplo (se borran al conectar) -------------------------------------
+// --- Datos de ejemplo: solo para /crear/muestra-cobro (no se muestra con el cobro conectado) -------------------
 
 /** Solo para la mentira: el estado de la marca que se simula en esta pestaña. Se borra con el cobro real. */
 export const CLAVE_SIMULADA = "brandia:cobro-de-mentira";
@@ -194,10 +233,6 @@ function leerSimulado(): EstadoMarca | null {
     if (v === "sin-pagar" || v === "pendiente" || v === "pagada" || v === "devuelta") return v;
   } catch {}
   return null;
-}
-
-function simulado(): EstadoMarca {
-  return leerSimulado() ?? "sin-pagar";
 }
 
 /** Simula un estado de la marca en esta pestaña (desde la muestra). */
@@ -216,8 +251,6 @@ export function simularEstado(estado: EstadoMarca) {
 export function vistaPreviaActiva(): boolean {
   return !COBRO_DE_MENTIRA || leerSimulado() !== null;
 }
-
-const esperar = () => new Promise((r) => setTimeout(r, 900));
 
 const enDias = (dias: number) => {
   const d = new Date();

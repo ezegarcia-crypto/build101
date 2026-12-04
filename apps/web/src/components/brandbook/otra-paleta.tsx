@@ -3,7 +3,9 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 
-import { Armando } from "@/components/entrevista/armando";
+import { Armando, useEspera } from "@/components/entrevista/armando";
+import { CIERRE } from "@/components/entrevista/b-de-tarjetas";
+
 
 import type { Color, Comprobacion } from "./identidad";
 
@@ -52,6 +54,7 @@ export function OtraPaleta({
 }) {
   const [pedido, setPedido] = useState("");
   const [pidiendo, setPidiendo] = useState(false);
+  const espera = useEspera(pidiendo, CIERRE.chica);
   const [error, setError] = useState<string | null>(null);
   const explicacion = versiones[actual]?.explicacion;
 
@@ -125,9 +128,9 @@ export function OtraPaleta({
           {pidiendo ? "Pensando…" : "Otra paleta"}
         </button>
       </form>
-      {pidiendo && (
+      {espera.mostrar && (
         <div className="mt-4 rounded-[10px] bg-background p-4 text-foreground">
-          <Armando que="paleta" />
+          <Armando que="paleta" listo={espera.listo} />
         </div>
       )}
       {error && (
