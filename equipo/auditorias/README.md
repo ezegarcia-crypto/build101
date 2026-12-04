@@ -75,6 +75,17 @@ formato de los reportes) están en [`agentes/reglas-comunes.md`](agentes/reglas-
 `/reunion-auditoria semanal` (o `diaria`, `mensual`, `extraordinaria <motivo>`). El coordinador convoca a los
 auditores, cruza lo que encontraron, lo pasa por el abogado del diablo y deja el informe en `informes/`.
 
+**Cómo corren solas (decidido el 4/12):** como tareas programadas de Claude Code en la nube de Anthropic, con la
+**cuenta de Rodrigo** (gastan el uso de su plan de Claude, no la plata de la IA de BrandIA). No necesitan ninguna
+compu prendida. Cada corrida baja el repo de GitHub, hace la reunión, sube el informe a la rama `auditorias` y deja
+la sesión guardada en claude.ai/code. Antes de programarlas (paso 5) hace falta:
+
+| # | Qué | Quién | Estado |
+|---|---|---|---|
+| 1 | Que la app de Claude en GitHub tenga acceso al repo `build101` | Eze (dueño del repo) | ⬜ |
+| 2 | Que `.claude/agents/`, `.claude/skills/reunion-auditoria/` y `equipo/auditorias/` estén en `main`: cada sesión en la nube arranca desde `main` | Eze (hace los merges) | ⬜ |
+| 3 | Que el entorno de la nube pueda entrar a `app.brandiamos.com` y a GitHub | Rodrigo, al programar | ⬜ |
+
 **Avance del plan:**
 
 1. ✅ Organigrama y reparto de pedidos (4/12).
