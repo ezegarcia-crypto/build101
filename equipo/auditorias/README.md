@@ -78,6 +78,12 @@ dice qué hacer, por qué, para cuándo (`urgencia: hoy` o `urgencia: esta seman
 responder: comentar qué se hizo (**nunca** contraseñas ni claves) y cerrarlo. Si no te toca, comentalo y dejalo
 abierto. La reunión siguiente comprueba lo cerrado y sigue lo abierto.
 
+El mail lo garantiza una automatización de GitHub,
+[`.github/workflows/aviso-pedidos-auditoria.yml`](../../.github/workflows/aviso-pedidos-auditoria.yml): cuando se
+abre un pedido, un robot comenta mencionando a los asignados. Hace falta porque GitHub no le avisa a una persona de
+lo que hace su propio usuario, y los agentes crean los pedidos con la cuenta de Rodrigo: sin el robot, los pedidos
+para Rodrigo no le llegarían. **Empieza a andar recién cuando está en `main`.**
+
 **Cómo se corre una reunión:** en una conversación nueva de Claude Code, parado en la rama `auditorias`, escribir
 `/reunion-auditoria semanal` (o `diaria`, `mensual`, `extraordinaria <motivo>`). El coordinador convoca a los
 auditores, cruza lo que encontraron, lo pasa por el abogado del diablo y deja el informe en `informes/`.
@@ -90,7 +96,7 @@ la sesión guardada en claude.ai/code. Antes de programarlas (paso 5) hace falta
 | # | Qué | Quién | Estado |
 |---|---|---|---|
 | 1 | Que la app de Claude en GitHub tenga acceso al repo `build101` | Eze (dueño del repo) | ⬜ |
-| 2 | Que `.claude/agents/`, `.claude/skills/reunion-auditoria/` y `equipo/auditorias/` estén en `main`: cada sesión en la nube arranca desde `main` | Eze (hace los merges) | ⬜ |
+| 2 | Que `.claude/agents/`, `.claude/skills/reunion-auditoria/`, `equipo/auditorias/` y `.github/workflows/aviso-pedidos-auditoria.yml` estén en `main`: cada sesión en la nube arranca desde `main`, y el aviso de pedidos solo corre desde `main` | Eze (hace los merges) | ⬜ |
 | 3 | Que el entorno de la nube pueda entrar a `app.brandiamos.com` y a GitHub | Rodrigo, al programar | ⬜ |
 
 **Avance del plan:**

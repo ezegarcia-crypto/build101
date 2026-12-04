@@ -1,0 +1,39 @@
+# Aviso de pedidos de auditoría.
+# Cuando el equipo de agentes de auditoría crea un pedido (issue con la etiqueta `pedido-auditoria`), este robot
+# deja un comentario mencionando a las personas asignadas. Como el comentario no lo escribe el mismo usuario que
+# creó el pedido, GitHub les manda el mail a todas, también a quien lo creó (por ejemplo Rodrigo, con cuya cuenta
+# corren los agentes). Solo comenta: no cambia código, ni etiquetas, ni cierra nada.
+# Ver equipo/auditorias/README.md.
+name: Aviso de pedidos de auditoría
+
+on:
+  issues:
+    # Solo al abrirse: el script pedido.sh crea cada pedido ya con su etiqueta y sus asignados.
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  avisar:
+    if: contains(github.event.issue.labels.*.name, 'pedido-auditoria')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mencionar a los asignados
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMERO: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          menciones="$(gh api "repos/$REPO/issues/$NUMERO" --jq '[.assignees[].login | "@" + .] | join(" ")')"
+          if [ -z "$menciones" ]; then
+            echo "El pedido no tiene a nadie asignado: no hay a quién avisar."
+            exit 0
+          fi
+          if gh api "repos/$REPO/issues/$NUMERO" --jq '[.labels[].name] | index("urgencia: hoy")' | grep -qv null; then
+            cuando="🔴 **hoy**"
+          else
+            cuando="🟡 **esta semana**"
+          fi
+          gh issue comment "$NUMERO" -R "$REPO" --body "$menciones: tenés un pedido nuevo del equipo de agentes de auditoría de BrandIA, para resolver $cuando. Arriba está qué hay que hacer y cómo responder. Cuando esté, comentá qué hiciste (nunca contraseñas ni claves) y cerralo."
